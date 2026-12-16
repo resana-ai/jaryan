@@ -1,0 +1,19 @@
+{
+  "name": "jaryan-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "services/jaryan-web",
+    "services/jaryan-extension",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "pnpm --filter jaryan-web dev",
+    "build": "pnpm --filter jaryan-web build",
+    "start": "pnpm --filter jaryan-web start",
+    "lint": "pnpm --filter jaryan-web lint",
+    "test": "pnpm --filter jaryan-web test",
+    "test:e2e": "pnpm --filter jaryan-web e2e",
+    "test:extension": "pnpm --filter jaryan-extension test"
+  }
+}
