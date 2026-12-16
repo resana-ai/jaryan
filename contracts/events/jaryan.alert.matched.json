@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jaryan.resana.ai/contracts/events/jaryan.alert.matched.json",
+  "title": "jaryan.alert.matched",
+  "description": "An opening matched the alert of a person.",
+  "allOf": [
+    {
+      "$ref": "https://core.resana.ai/contracts/events/cloudevent.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "jaryan.alert.matched"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "alert_id": {
+          "type": "string"
+        },
+        "user_id": {
+          "type": "string"
+        },
+        "job_id": {
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "instant",
+            "digest"
+          ]
+        }
+      },
+      "required": [
+        "alert_id",
+        "user_id",
+        "job_id",
+        "mode"
+      ]
+    }
+  }
+}
