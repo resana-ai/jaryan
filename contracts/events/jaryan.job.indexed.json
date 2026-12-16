@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jaryan.resana.ai/contracts/events/jaryan.job.indexed.json",
+  "title": "jaryan.job.indexed",
+  "description": "An opening is on Jaryan for the first time.",
+  "allOf": [
+    {
+      "$ref": "https://core.resana.ai/contracts/events/cloudevent.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "jaryan.job.indexed"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "job_id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "type": "string"
+        },
+        "employer_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "remote_mode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quality_tier": {
+          "enum": [
+            "flagged",
+            "standard",
+            "verified"
+          ]
+        },
+        "redistribution": {
+          "enum": [
+            "allowed",
+            "not_allowed"
+          ]
+        }
+      },
+      "required": [
+        "job_id",
+        "version",
+        "status",
+        "employer_id",
+        "remote_mode",
+        "quality_tier",
+        "redistribution"
+      ]
+    }
+  }
+}

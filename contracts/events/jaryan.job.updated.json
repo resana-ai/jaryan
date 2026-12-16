@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jaryan.resana.ai/contracts/events/jaryan.job.updated.json",
+  "title": "jaryan.job.updated",
+  "description": "Facts of an opening changed.",
+  "allOf": [
+    {
+      "$ref": "https://core.resana.ai/contracts/events/cloudevent.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "jaryan.job.updated"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "job_id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "changed_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reposted": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "job_id",
+        "version",
+        "changed_fields",
+        "reposted"
+      ]
+    }
+  }
+}
