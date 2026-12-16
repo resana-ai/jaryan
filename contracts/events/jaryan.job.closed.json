@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jaryan.resana.ai/contracts/events/jaryan.job.closed.json",
+  "title": "jaryan.job.closed",
+  "description": "An opening is closed and no longer shown in the search.",
+  "allOf": [
+    {
+      "$ref": "https://core.resana.ai/contracts/events/cloudevent.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "jaryan.job.closed"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "job_id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reason": {
+          "enum": [
+            "source_removed",
+            "expired",
+            "filled",
+            "source_opt_out",
+            "scam"
+          ]
+        }
+      },
+      "required": [
+        "job_id",
+        "version",
+        "reason"
+      ]
+    }
+  }
+}

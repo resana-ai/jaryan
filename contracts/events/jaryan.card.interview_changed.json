@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jaryan.resana.ai/contracts/events/jaryan.card.interview_changed.json",
+  "title": "jaryan.card.interview_changed",
+  "description": "The interview of a person's card has a time now, another time, or none.",
+  "allOf": [
+    {
+      "$ref": "https://core.resana.ai/contracts/events/cloudevent.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "jaryan.card.interview_changed"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "user_id": {
+          "type": "string"
+        },
+        "card_id": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "set",
+            "removed"
+          ]
+        }
+      },
+      "required": [
+        "user_id",
+        "card_id",
+        "state"
+      ]
+    }
+  }
+}

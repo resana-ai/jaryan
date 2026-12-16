@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jaryan.resana.ai/contracts/events/jaryan.card.follow_up_due.json",
+  "title": "jaryan.card.follow_up_due",
+  "description": "The next step a person planned is due, or an application had no answer for 14 days.",
+  "allOf": [
+    {
+      "$ref": "https://core.resana.ai/contracts/events/cloudevent.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "jaryan.card.follow_up_due"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "user_id": {
+          "type": "string"
+        },
+        "card_id": {
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "planned",
+            "no_answer"
+          ]
+        }
+      },
+      "required": [
+        "user_id",
+        "card_id",
+        "reason"
+      ]
+    }
+  }
+}
