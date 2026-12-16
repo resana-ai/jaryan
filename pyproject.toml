@@ -1,0 +1,62 @@
+[project]
+name = "jaryan"
+version = "0.1.0"
+description = "Jaryan - Job Aggregation Platform"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "greenlet>=3.5.6",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "ruff>=0.8.4",
+    "mypy>=1.13.0",
+    "pytest>=9.1.1",
+    "pytest-asyncio>=1.4.0",
+    "jsonschema>=4.23.0",
+    "pyyaml>=6.0.2",
+    "aiohttp>=3.10.0",
+    "httpx>=0.27.0",
+    "schemathesis>=4.31.1",
+    "playwright>=1.49.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py", "validate_*.py"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 120
+target-version = "py313" # the newest that this ruff knows
+extend-exclude = ["services/jaryan-web", "shared"] # not yet clean
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["B008"] # FastAPI declares dependencies as defaults
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/*" = ["E402"] # they set the environment before they import the app
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+known-third-party = ["alembic"] # there is also a directory of that name
+
+[tool.uv.workspace]
+members = [
+  "libs/jaryan-common",
+  "services/jaryan-api",
+  "services/jaryan-bot",
+  "services/jaryan-sources",
+  "services/jaryan-alerts",
+  "services/jaryan-normalizer",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
