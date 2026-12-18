@@ -1,0 +1,29 @@
+{
+  "name": {
+    "message": "Jaryan"
+  },
+  "description": {
+    "message": "Add the job posting you are looking at to your Jaryan tracker."
+  },
+  "add": {
+    "message": "Add to tracker"
+  },
+  "title": {
+    "message": "Job title"
+  },
+  "company": {
+    "message": "Company"
+  },
+  "link": {
+    "message": "Link to the posting"
+  },
+  "open": {
+    "message": "Continue in Jaryan"
+  },
+  "note": {
+    "message": "Nothing is stored until you confirm in Jaryan."
+  },
+  "nothing": {
+    "message": "This page cannot be added. Open a job posting."
+  }
+}
