@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <title>Jaryan</title>
+    <link rel="stylesheet" href="popup.css" />
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1><img src="icon.png" alt="" width="24" height="24" /> <span data-text="add"></span></h1>
+      <form hidden>
+        <label><span data-text="title"></span><input name="title" maxlength="500" required /></label>
+        <label><span data-text="company"></span><input name="company" maxlength="255" /></label>
+        <label><span data-text="link"></span><input name="url" type="url" dir="ltr" required /></label>
+        <button type="submit" data-text="open"></button>
+        <p data-text="note"></p>
+      </form>
+      <p id="nothing" hidden data-text="nothing"></p>
+    </main>
+  </body>
+</html>
