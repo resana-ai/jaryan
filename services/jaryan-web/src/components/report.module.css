@@ -1,0 +1,23 @@
+/* Size the cards against the space left beside the navigation rail. */
+.report {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 33rem), 1fr));
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.breakdown bdi {
+  overflow-wrap: anywhere;
+}
+
+/* The shared table stacks each label beside its value on phones. */
+@media (width > 44rem) {
+  .report [data-slot="table-container"] .breakdown :is(th, td) {
+    padding-inline: 0.625rem;
+    white-space: normal;
+  }
+
+  .breakdown :is(th, td):not(:first-child) {
+    text-align: center;
+  }
+}
