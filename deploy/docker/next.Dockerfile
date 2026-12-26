@@ -1,0 +1,39 @@
+# syntax=docker/dockerfile:1
+# The Next.js web app.
+ARG NODE_IMAGE=library/node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
+ARG MIRROR=docker.io
+
+FROM ${MIRROR}/${NODE_IMAGE} AS base
+RUN apk add --no-cache libc6-compat && npm install --global pnpm@12.14.0
+WORKDIR /repo
+
+FROM base AS deps
+ARG APP=web
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY services/jaryan-${APP}/package.json services/jaryan-${APP}/
+COPY packages/ts-config/package.json packages/ts-config/
+COPY packages/ui/package.json packages/ui/
+RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
+    pnpm install --frozen-lockfile --filter "./services/jaryan-${APP}..."
+
+FROM deps AS build
+ARG APP=web
+COPY packages ./packages
+COPY services/jaryan-${APP} ./services/jaryan-${APP}
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN pnpm --filter "./services/jaryan-${APP}" build
+
+FROM ${MIRROR}/${NODE_IMAGE} AS runtime
+ARG APP=web
+LABEL org.opencontainers.image.source="https://github.com/resana-ai/jaryan" \
+      org.opencontainers.image.vendor="Resana AI" \
+      org.opencontainers.image.licenses="LicenseRef-Proprietary"
+ENV ENVIRONMENT=production NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0 APP=${APP}
+WORKDIR /app
+RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app app
+COPY --from=build --chown=10001:10001 /repo/services/jaryan-${APP}/.next/standalone ./
+COPY --from=build --chown=10001:10001 /repo/services/jaryan-${APP}/.next/static ./services/jaryan-${APP}/.next/static
+COPY --from=build --chown=10001:10001 /repo/services/jaryan-${APP}/public ./services/jaryan-${APP}/public
+USER 10001
+EXPOSE 3000
+CMD ["sh", "-c", "exec node services/jaryan-${APP}/server.js"]
