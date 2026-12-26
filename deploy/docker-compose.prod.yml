@@ -1,0 +1,385 @@
+# Jaryan on one server. Variables: deploy/.env.example. Steps, the reverse proxy, backup and rollback:
+# docs/deployment/python-services.md. Nothing listens outside 127.0.0.1: a proxy with TLS stands in front.
+name: jaryan-prod
+
+x-python: &python
+  restart: unless-stopped
+  user: "10001:10001"
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  deploy:
+    resources:
+      limits:
+        cpus: "1.0"
+        memory: 512M
+      reservations:
+        cpus: "0.2"
+        memory: 128M
+  healthcheck:
+    test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request as r; r.urlopen('http://localhost:8000/readyz', timeout=4)
+    interval: 10s
+    timeout: 5s
+    retries: 3
+    start_period: 15s
+  logging:
+    driver: "json-file"
+    options:
+      max-size: "50m"
+      max-file: "5"
+
+x-env: &env
+  ENVIRONMENT: production
+  FORWARDED_ALLOW_IPS: 172.28.1.0/24 # the reverse proxy in front, seen from frontend_net
+  PORT: "8000"
+  DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-jaryan}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-jaryan}
+  # for each process; all processes together must stay below PostgreSQL's 100 connections
+  DATABASE_POOL_SIZE: ${DATABASE_POOL_SIZE:-5}
+  DATABASE_MAX_OVERFLOW: ${DATABASE_MAX_OVERFLOW:-5}
+  CORE_ISSUER: ${CORE_ISSUER:?The address of Resana Core is required}
+  CORE_API_URL: ${CORE_API_URL:?The address of Resana Core is required}
+  JARYAN_AI_ENABLED: "${JARYAN_AI_ENABLED:-true}"
+  CORE_CLIENT_ID: ${CORE_CLIENT_ID:-jaryan-api}
+  CORE_CLIENT_SECRET: ${CORE_CLIENT_SECRET:?The client secret for Resana Core is required}
+  PUBLIC_API_URL: ${JARYAN_API_URL:?The public address of the API is required}
+  PUBLIC_WEB_URL: ${JARYAN_WEB_URL:?The public address of the site is required}
+  ALLOWED_ORIGINS: '["${JARYAN_WEB_URL}"]'
+
+networks:
+  frontend_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.1.0/24
+  backend_net:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.28.2.0/24
+
+volumes:
+  pg_prod_data:
+  redpanda_prod_data:
+  opensearch_prod_data:
+
+services:
+  # ---------------------------------------------------------------------------
+  # Core Infrastructure Backing Services
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: ${MIRROR:-docker.io}/library/postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    restart: unless-stopped
+    user: "70:70" # postgres system user in alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-jaryan}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Database password required}
+      POSTGRES_DB: ${POSTGRES_DB:-jaryan}
+    volumes:
+      - pg_prod_data:/var/lib/postgresql # PostgreSQL 18 keeps its data below this folder
+    networks:
+      - backend_net
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+      - SETUID
+      - SETGID
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2048M
+        reservations:
+          cpus: "0.5"
+          memory: 512M
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-jaryan} -d ${POSTGRES_DB:-jaryan}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+
+  redpanda:
+    image: ${MIRROR:-docker.io}/redpandadata/redpanda:v26.2.2@sha256:468bd13a9f2bd24794cb7fddc867c767fb1008b9a07b297b89fde48c564d7d96
+    restart: unless-stopped
+    user: "101:101"
+    command:
+      - redpanda
+      - start
+      - --smp
+      - "2"
+      - --memory
+      - "1024M"
+      - --reserve-memory
+      - "0M"
+      - --overprovisioned
+      - --node-id
+      - "0"
+      - --check=false
+      - --kafka-addr
+      - "0.0.0.0:9092"
+      - --advertise-kafka-addr
+      - "redpanda:9092"
+    volumes:
+      - redpanda_prod_data:/var/lib/redpanda/data
+    networks:
+      - backend_net
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2048M
+        reservations:
+          cpus: "0.5"
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "rpk", "cluster", "health", "--exit-when-healthy"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+  # Not started by default. Search runs on PostgreSQL, whose results are the tested ones. Only for a very large stock:
+  # start with --profile opensearch and set OPENSEARCH_URL=http://opensearch:9200 for jaryan-api and jaryan-worker.
+  opensearch:
+    profiles: ["opensearch"]
+    image: ${MIRROR:-docker.io}/opensearchproject/opensearch:2.11.0@sha256:2f49c399988df5c9a3b25a05ec78ea75ac4b39ae76e1d2609f94a653224bb24b
+    restart: unless-stopped
+    user: "1000:1000"
+    environment:
+      - discovery.type=single-node
+      - "DISABLE_SECURITY_PLUGIN=true"
+      - "OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g"
+    volumes:
+      - opensearch_prod_data:/usr/share/opensearch/data
+    networks:
+      - backend_net
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2560M
+        reservations:
+          cpus: "0.5"
+          memory: 1280M
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -f http://localhost:9200/_cluster/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+
+  # ---------------------------------------------------------------------------
+  # Application Microservices
+  # ---------------------------------------------------------------------------
+  migrate:
+    <<: *python
+    build:
+      context: ..
+      dockerfile: deploy/docker/python.Dockerfile
+      args:
+        APP: api
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      <<: *env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - backend_net
+    restart: "no"
+    healthcheck:
+      disable: true
+
+  jaryan-api:
+    <<: *python
+    ports: ["127.0.0.1:9310:8000"]
+    build:
+      context: ..
+      dockerfile: deploy/docker/python.Dockerfile
+      args:
+        APP: api
+    environment:
+      <<: *env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - frontend_net
+      - backend_net
+
+  # Outbox relay, event consumer, reminders and search index
+  jaryan-worker:
+    <<: *python
+    build:
+      context: ..
+      dockerfile: deploy/docker/python.Dockerfile
+      args:
+        APP: api
+    command: ["app.worker"]
+    environment:
+      <<: *env
+      KAFKA_BOOTSTRAP: redpanda:9092
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redpanda:
+        condition: service_healthy
+    networks:
+      - frontend_net
+      - backend_net
+
+  jaryan-normalizer:
+    <<: *python
+    build:
+      context: ..
+      dockerfile: deploy/docker/python.Dockerfile
+      args:
+        APP: normalizer
+    environment:
+      <<: *env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - backend_net
+
+  jaryan-alerts:
+    <<: *python
+    build:
+      context: ..
+      dockerfile: deploy/docker/python.Dockerfile
+      args:
+        APP: alerts
+    environment:
+      <<: *env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - frontend_net
+      - backend_net
+
+  jaryan-sources:
+    <<: *python
+    ports: ["127.0.0.1:8001:8000"]
+    build:
+      context: ..
+      dockerfile: deploy/docker/python.Dockerfile
+      args:
+        APP: sources
+    environment:
+      <<: *env
+      # optional: raw postings are kept 90 days in this bucket; without it none is kept
+      S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      S3_BUCKET_NAME: ${S3_BUCKET_NAME:-jaryan-snapshots}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      BALE_BOT_TOKEN: ${BALE_BOT_TOKEN:-}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - frontend_net
+      - backend_net
+
+  jaryan-bot:
+    <<: *python
+    ports: ["127.0.0.1:8002:8000"]
+    build:
+      context: ..
+      dockerfile: deploy/docker/python.Dockerfile
+      args:
+        APP: bot
+    environment:
+      <<: *env
+      JARYAN_API_URL: http://jaryan-api:8000
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
+      BALE_BOT_TOKEN: ${BALE_BOT_TOKEN:-}
+      BALE_WEBHOOK_SECRET: ${BALE_WEBHOOK_SECRET:-}
+    depends_on:
+      jaryan-api:
+        condition: service_healthy
+    networks:
+      - frontend_net
+      - backend_net
+
+  jaryan-web:
+    build:
+      context: ..
+      dockerfile: deploy/docker/next.Dockerfile
+      args:
+        APP: web
+    restart: unless-stopped
+    user: "10001:10001"
+    environment:
+      ENVIRONMENT: production
+      NODE_ENV: production
+      API_INTERNAL_URL: http://jaryan-api:8000
+      SOURCES_INTERNAL_URL: http://jaryan-sources:8000
+      APP_URL: ${JARYAN_WEB_URL}
+      RESANA_RENEWAL_REDIS_URL: "${RESANA_RENEWAL_REDIS_URL:-}"
+      RESANA_RENEWAL_SECRET: "${JARYAN_RENEWAL_SECRET:-}"
+      OIDC_ISSUER: ${CORE_ISSUER:?set CORE_ISSUER}
+      RESANA_COPILOT_URL: ${CORE_ISSUER}/copilot
+      JARYAN_AI_ENABLED: "${JARYAN_AI_ENABLED:-true}"
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET, 32 characters or more}
+      PORT: 3000
+    ports:
+      - "127.0.0.1:3310:3000"
+    depends_on:
+      jaryan-api:
+        condition: service_healthy
+    networks:
+      - frontend_net
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 1024M
+        reservations:
+          cpus: "0.3"
+          memory: 256M
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
