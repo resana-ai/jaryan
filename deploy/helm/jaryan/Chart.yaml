@@ -1,0 +1,20 @@
+apiVersion: v2
+name: jaryan
+description: Jaryan — lawful job aggregation, dedup, alerts and application tracker
+type: application
+version: 0.0.0
+appVersion: "0.0.0"
+icon: https://raw.githubusercontent.com/resana-ai/jaryan/main/brand/jaryan-icon-512.png
+home: https://github.com/resana-ai/jaryan
+sources:
+  - https://github.com/resana-ai/jaryan
+maintainers:
+  - name: Resana Engineering
+    email: engineering@resana.ai
+dependencies:
+  - name: resana-service
+    version: "~3.0.0"
+    repository: oci://ghcr.io/resana-ai/charts
+annotations:
+  category: WebApplications
+  licenses: LicenseRef-Proprietary
