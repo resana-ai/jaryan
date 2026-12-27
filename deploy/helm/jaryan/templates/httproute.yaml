@@ -1,0 +1,98 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    {{- include "resana-service.labels" . | nindent 4 }}
+spec:
+  parentRefs:
+    - name: {{ .Values.gateway.name }}
+      namespace: {{ .Values.gateway.namespace }}
+  hostnames:
+    - {{ .Values.host | quote }}
+  rules:
+    # The longest match wins: these paths belong to the sources service, except the figures, which the API keeps
+    - matches:
+        - path:
+            type: Exact
+            value: /api/v1/sources/stats
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /v1/sources/stats
+      backendRefs:
+        - name: {{ .Release.Name }}-api
+          port: 8000
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/v1/sources
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /v1/sources
+      backendRefs:
+        - name: {{ .Release.Name }}-sources
+          port: 8001
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/v1/ops/sources
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /v1/ops/sources
+      backendRefs:
+        - name: {{ .Release.Name }}-sources
+          port: 8001
+    # The site's own server: sign-in, the data export, the files of a card, the calendar file, the copilot and its probe
+    - matches:
+        {{- range list "auth" "calendar" "copilot" "export" "files" "healthz" "vitals" }}
+        - path:
+            type: PathPrefix
+            value: /api/{{ . }}
+        {{- end }}
+      backendRefs:
+        - name: {{ .Release.Name }}-web
+          port: 3000
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /
+      backendRefs:
+        - name: {{ .Release.Name }}-api
+          port: 8000
+    {{- if and .Values.components.bot .Values.components.bot.enabled }}
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /bot
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /
+      backendRefs:
+        - name: {{ .Release.Name }}-bot
+          port: 8002
+    {{- end }}
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: {{ .Release.Name }}-web
+          port: 3000
