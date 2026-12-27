@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="Jaryan — Resana AI Platform">
+  <title>Jaryan — Job Aggregation and Career Flow Platform</title>
+  <defs>
+    <!-- Background Gradients -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#060913"/>
+      <stop offset="45%" stop-color="#0B1020"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+
+    <!-- Wave Gradient (Copper to Sky Blue via Violet) -->
+    <linearGradient id="flowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FF9A4D"/>
+      <stop offset="33%" stop-color="#FF5C47"/>
+      <stop offset="67%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+
+    <!-- Vertical Accent Gradient -->
+    <linearGradient id="cardBorderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF9A4D" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#8B5CF6" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.35"/>
+    </linearGradient>
+
+    <!-- Ambient Glow Filters -->
+    <radialGradient id="glowLeft" cx="15%" cy="50%" r="40%">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.18"/>
+      <stop offset="50%" stop-color="#FF5C47" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0B1020" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="glowRight" cx="85%" cy="50%" r="45%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.16"/>
+      <stop offset="60%" stop-color="#8B5CF6" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#0B1020" stop-opacity="0"/>
+    </radialGradient>
+
+    <filter id="blurGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+
+    <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="6" stdDeviation="12" flood-color="#000000" flood-opacity="0.5"/>
+    </filter>
+
+    <!-- Background Tech Grid Pattern -->
+    <pattern id="gridPattern" width="40" height="40" patternUnits="userSpaceOnUse">
+      <circle cx="20" cy="20" r="0.8" fill="#F4F2EC" fill-opacity="0.12"/>
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#F4F2EC" stroke-width="0.5" stroke-opacity="0.03"/>
+    </pattern>
+
+    <!-- Glass Pill Gradient -->
+    <linearGradient id="pillGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.02"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Container Box with Rounded Corners -->
+  <rect width="1200" height="300" rx="20" fill="url(#bgGrad)"/>
+  
+  <!-- Subtle Grid Overlay -->
+  <rect width="1200" height="300" rx="20" fill="url(#gridPattern)"/>
+
+  <!-- Ambient Backlight -->
+  <rect width="1200" height="300" rx="20" fill="url(#glowLeft)"/>
+  <rect width="1200" height="300" rx="20" fill="url(#glowRight)"/>
+
+  <!-- Subtle Ambient Stream Lines in Background (Visualizing Flow) -->
+  <g opacity="0.12" fill="none" stroke-linecap="round">
+    <path d="M 500,40 C 650,40 700,120 880,110 C 1020,100 1100,170 1200,160" stroke="#FF9A4D" stroke-width="2"/>
+    <path d="M 550,90 C 700,90 760,170 940,160 C 1060,150 1120,220 1200,210" stroke="url(#flowGrad)" stroke-width="2.5"/>
+    <path d="M 620,150 C 760,150 820,220 990,210 C 1090,200 1150,260 1200,250" stroke="#38BDF8" stroke-width="2"/>
+    <path d="M 450,260 C 600,260 680,200 860,210 C 980,220 1080,180 1200,180" stroke="#8B5CF6" stroke-width="1.5" stroke-dasharray="6,6"/>
+  </g>
+
+  <!-- Elegant Outer Border -->
+  <rect x="1" y="1" width="1198" height="298" rx="19" fill="none" stroke="url(#cardBorderGrad)" stroke-width="1.5"/>
+
+  <!-- ==================== LEFT: LOGO ICON & MARK ==================== -->
+  <g transform="translate(72, 70)" filter="url(#softShadow)">
+    <!-- Squircle Background Plate -->
+    <rect x="0" y="0" width="160" height="160" rx="36" fill="#0D1326" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="1.2"/>
+    
+    <!-- Subtle Inner Glow for Mark -->
+    <circle cx="80" cy="80" r="60" fill="url(#flowGrad)" opacity="0.12" filter="url(#blurGlow)"/>
+
+    <!-- The Official Jaryan Waves Mark -->
+    <g transform="translate(80, 80) scale(1.6) translate(-50, -50)">
+      <!-- Top wave: Copper -->
+      <path d="M20 29 C30 22 40 22 50 29 C60 36 70 36 80 29" fill="none" stroke="#FF9A4D" stroke-width="12.0" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Middle wave: Gradient Copper-Violet-Sky -->
+      <path d="M20 50 C30 43 40 43 50 50 C60 57 70 57 80 50" fill="none" stroke="url(#flowGrad)" stroke-width="12.0" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Bottom wave: Sky Blue -->
+      <path d="M20 71 C30 64 40 64 50 71 C60 78 70 78 80 71" fill="none" stroke="#38BDF8" stroke-width="12.0" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <!-- ==================== CENTER: BRAND TYPOGRAPHY & IDENTITY ==================== -->
+  <g transform="translate(265, 0)">
+    <!-- Top Meta Badge -->
+    <g transform="translate(0, 58)">
+      <rect x="0" y="0" width="168" height="26" rx="13" fill="url(#pillGrad)" stroke="#38BDF8" stroke-opacity="0.3" stroke-width="1"/>
+      <circle cx="14" cy="13" r="4" fill="#38BDF8"/>
+      <text x="26" y="17" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.5" fill="#38BDF8">RESANA ECOSYSTEM</text>
+    </g>
+
+    <g transform="translate(178, 58)">
+      <rect x="0" y="0" width="152" height="26" rx="13" fill="url(#pillGrad)" stroke="#FF9A4D" stroke-opacity="0.3" stroke-width="1"/>
+      <circle cx="14" cy="13" r="4" fill="#FF9A4D"/>
+      <text x="26" y="17" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2" fill="#FF9A4D">JOB AGGREGATION</text>
+    </g>
+
+    <!-- Main Service Name: "jaryan" vector wordmark from brand identity -->
+    <g transform="translate(-10, 150) scale(1.45)">
+      <path d="M-3.2 1.664H0.512Q1.152 1.664 1.536 1.312Q1.92 0.96 1.92 0.384V-34.048H14.336V0.384Q14.336 3.968 12.576 6.944Q10.816 9.92 7.808 11.616Q4.8 13.312 1.28 13.312H-3.2ZM1.92 -45.568H14.336V-36.544H1.92Z M16.576 -17.088Q16.576 -21.888 19.008 -26.016Q21.44 -30.144 25.568 -32.576Q29.696 -35.008 34.56 -35.008Q41.344 -35.008 44.672 -29.984Q48.0 -24.96 48.0 -17.024Q48.0 -9.088 44.672 -4.064Q41.344 0.96 34.56 0.96Q29.696 0.96 25.568 -1.504Q21.44 -3.968 19.008 -8.096Q16.576 -12.224 16.576 -17.088ZM41.792 -17.024Q41.792 -19.712 39.936 -21.568Q38.08 -23.424 35.392 -23.424Q32.704 -23.424 30.848 -21.568Q28.992 -19.712 28.992 -17.024Q28.992 -14.336 30.848 -12.48Q32.704 -10.624 35.392 -10.624Q38.08 -10.624 39.936 -12.48Q41.792 -14.336 41.792 -17.024ZM43.968 -11.264 41.792 -10.24V-24.832H54.208V0.0H43.968ZM41.792 -23.808 43.968 -22.784V-34.048H54.208V-9.216H41.792Z M57.408 -34.048H67.648V-27.52L69.824 -28.416V0.0H57.408ZM77.888 -34.048H80.256V-22.656H74.048Q72.448 -22.656 71.136 -21.376Q69.824 -20.096 69.824 -18.432L63.616 -15.488Q63.616 -19.968 65.216 -24.256Q66.816 -28.544 70.048 -31.296Q73.28 -34.048 77.888 -34.048Z M84.352 3.968H91.328Q92.992 3.968 94.368 2.912Q95.744 1.856 96.192 0.256L105.344 -34.048H117.952L108.032 2.944Q107.2 6.592 104.928 9.536Q102.656 12.48 99.36 14.176Q96.064 15.872 92.288 15.872H84.352ZM81.024 -34.048H93.568L101.696 0.0H89.216Z M117.76 -17.088Q117.76 -21.888 120.192 -26.016Q122.624 -30.144 126.752 -32.576Q130.88 -35.008 135.744 -35.008Q142.528 -35.008 145.856 -29.984Q149.184 -24.96 149.184 -17.024Q149.184 -9.088 145.856 -4.064Q142.528 0.96 135.744 0.96Q130.88 0.96 126.752 -1.504Q122.624 -3.968 120.192 -8.096Q117.76 -12.224 117.76 -17.088ZM142.976 -17.024Q142.976 -19.712 141.12 -21.568Q139.264 -23.424 136.576 -23.424Q133.888 -23.424 132.032 -21.568Q130.176 -19.712 130.176 -17.024Q130.176 -14.336 132.032 -12.48Q133.888 -10.624 136.576 -10.624Q139.264 -10.624 141.12 -12.48Q142.976 -14.336 142.976 -17.024ZM145.152 -11.264 142.976 -10.24V-24.832H155.392V0.0H145.152ZM142.976 -23.808 145.152 -22.784V-34.048H155.392V-9.216H142.976Z M174.592 -22.72Q173.184 -22.72 172.096 -21.632Q171.008 -20.544 171.008 -19.136H164.8Q164.8 -22.976 166.176 -26.656Q167.552 -30.336 170.304 -32.672Q173.056 -35.008 177.024 -35.008Q180.928 -35.008 184.064 -32.928Q187.2 -30.848 188.96 -27.296Q190.72 -23.744 190.72 -19.52V0.0H178.304V-19.136Q178.304 -20.544 177.216 -21.632Q176.128 -22.72 174.592 -22.72ZM158.592 -34.048H168.832V-28.352H171.008V0.0H158.592Z" fill="#F4F2EC"/>
+      <!-- Brand .ai extension in signature gradient -->
+      <circle cx="204" cy="-5" r="4.5" fill="#38BDF8"/>
+      <text x="214" y="0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="28" font-weight="900" fill="url(#flowGrad)">ai</text>
+    </g>
+
+    <!-- Persian Identity Wordmark -->
+    <text x="348" y="146" font-family="'Vazirmatn', -apple-system, 'Segoe UI', Tahoma, sans-serif" font-size="28" font-weight="800" fill="#94A3B8" opacity="0.85">جریان</text>
+
+    <!-- Primary English Tagline -->
+    <text x="0" y="185" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="500" fill="#F4F2EC" letter-spacing="0.2">Lawful Aggregation · Real-Time Dedup · Instant Alerts · Kanban Tracker</text>
+
+    <!-- Persian Tagline -->
+    <text x="0" y="212" font-family="'Vazirmatn', -apple-system, 'Segoe UI', Tahoma, sans-serif" font-size="14" font-weight="400" fill="#94A3B8">همه‌ی فرصت‌های شغلی ایران در یک جریانِ زنده و متمرکز</text>
+
+    <!-- Capabilities / Highlights Pills -->
+    <g transform="translate(0, 236)">
+      <g transform="translate(0, 0)">
+        <rect x="0" y="0" width="84" height="24" rx="6" fill="#1E293B" fill-opacity="0.6" stroke="#334155" stroke-width="0.8"/>
+        <text x="42" y="16" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#38BDF8">FastAPI</text>
+      </g>
+      <g transform="translate(92, 0)">
+        <rect x="0" y="0" width="102" height="24" rx="6" fill="#1E293B" fill-opacity="0.6" stroke="#334155" stroke-width="0.8"/>
+        <text x="51" y="16" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#8B5CF6">Next.js 16</text>
+      </g>
+      <g transform="translate(202, 0)">
+        <rect x="0" y="0" width="106" height="24" rx="6" fill="#1E293B" fill-opacity="0.6" stroke="#334155" stroke-width="0.8"/>
+        <text x="53" y="16" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FF9A4D">OpenSearch</text>
+      </g>
+      <g transform="translate(316, 0)">
+        <rect x="0" y="0" width="124" height="24" rx="6" fill="#1E293B" fill-opacity="0.6" stroke="#334155" stroke-width="0.8"/>
+        <text x="62" y="16" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#38BDF8">Kubernetes 1.37</text>
+      </g>
+      <g transform="translate(448, 0)">
+        <rect x="0" y="0" width="118" height="24" rx="6" fill="#1E293B" fill-opacity="0.6" stroke="#334155" stroke-width="0.8"/>
+        <text x="59" y="16" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FF5C47">CloudNativePG</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- ==================== RIGHT: DYNAMIC STREAM CONVERGENCE ARTWORK ==================== -->
+  <g transform="translate(850, 40)" opacity="0.95">
+    <!-- Stream Flow Paths converging to Jaryan Core -->
+    <!-- Flow 1: Top feeder (Careers pages) -->
+    <path d="M 280,30 C 180,30 110,95 20,105" fill="none" stroke="#FF9A4D" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+    <circle cx="280" cy="30" r="4.5" fill="#FF9A4D"/>
+    <text x="270" y="18" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="600" fill="#FF9A4D" opacity="0.9">Company Careers</text>
+
+    <!-- Flow 2: Mid feeder (Public ATS feeds) -->
+    <path d="M 290,85 C 200,85 110,105 20,110" fill="none" stroke="url(#flowGrad)" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="290" cy="85" r="5" fill="#FF5C47"/>
+    <text x="280" y="75" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="600" fill="#FF5C47" opacity="0.9">ATS Feeds</text>
+
+    <!-- Flow 3: Telegram/Bale Bot Webhooks -->
+    <path d="M 310,140 C 210,140 120,118 20,115" fill="none" stroke="#8B5CF6" stroke-width="3.5" stroke-linecap="round" opacity="0.9"/>
+    <circle cx="310" cy="140" r="5" fill="#8B5CF6"/>
+    <text x="300" y="130" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="600" fill="#8B5CF6" opacity="0.9">Bot &amp; Webhooks</text>
+
+    <!-- Flow 4: Verified Partner Feeds -->
+    <path d="M 270,195 C 190,195 110,130 20,120" fill="none" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+    <circle cx="270" cy="195" r="4.5" fill="#38BDF8"/>
+    <text x="260" y="215" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="600" fill="#38BDF8" opacity="0.9">Verified Partners</text>
+
+    <!-- Central Stream Conduit Core Glow -->
+    <g transform="translate(15, 112)">
+      <circle cx="0" cy="0" r="28" fill="#8B5CF6" opacity="0.25" filter="url(#blurGlow)"/>
+      <circle cx="0" cy="0" r="16" fill="#0F172A" stroke="url(#flowGrad)" stroke-width="3"/>
+      <circle cx="0" cy="0" r="6" fill="#38BDF8"/>
+    </g>
+  </g>
+</svg>
