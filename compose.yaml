@@ -1,0 +1,120 @@
+# The stores Jaryan needs, for work on this machine:
+#   docker compose up -d
+# and with the five Python services and the site as well (Core is started from its own repository):
+#   CORE_CLIENT_SECRET=... docker compose --profile app up -d --build
+name: jaryan
+
+x-python: &python
+  profiles: [app]
+  environment: &env
+    ENVIRONMENT: development # the images start in production otherwise
+    DATABASE_URL: postgresql+asyncpg://jaryan:password@postgres:5432/jaryan
+    CORE_ISSUER: ${CORE_ISSUER:-http://localhost:8080}
+    CORE_JWKS_URL: ${CORE_JWKS_URL:-http://host.docker.internal:8080/.well-known/jwks.json}
+    CORE_API_URL: ${CORE_API_URL:-http://host.docker.internal:8080}
+    JARYAN_AI_ENABLED: "${JARYAN_AI_ENABLED:-true}"
+    CORE_CLIENT_ID: ${CORE_CLIENT_ID:-jaryan-api}
+    CORE_CLIENT_SECRET: ${CORE_CLIENT_SECRET:-}
+    PUBLIC_API_URL: ${JARYAN_API_URL:-http://localhost:9310}
+    PUBLIC_WEB_URL: ${JARYAN_WEB_URL:-http://localhost:3310}
+    PORT: "8000"
+  extra_hosts: ["host.docker.internal:host-gateway"]
+  depends_on:
+    migrate: { condition: service_completed_successfully }
+
+services:
+  postgres:
+    image: ${MIRROR:-docker.io}/library/postgres:18-alpine
+    environment:
+      POSTGRES_USER: jaryan
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: jaryan
+    ports:
+      - "${JARYAN_POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jaryan"]
+      interval: 3s
+      retries: 30
+
+  redpanda:
+    image: ${MIRROR:-docker.io}/redpandadata/redpanda:v26.2.2
+    command: ["redpanda", "start", "--mode", "dev-container", "--smp", "1", "--overprovisioned"]
+    ports:
+      - "9092:9092"
+      - "29092:29092"
+    healthcheck:
+      test: ["CMD", "rpk", "cluster", "health", "--exit-when-healthy"]
+      interval: 5s
+      retries: 30
+
+  # Optional: without OPENSEARCH_URL the search runs on PostgreSQL
+  opensearch:
+    image: ${MIRROR:-docker.io}/opensearchproject/opensearch:2.11.0
+    environment:
+      - discovery.type=single-node
+      - "DISABLE_SECURITY_PLUGIN=true"
+    ports:
+      - "9200:9200"
+
+  migrate:
+    <<: *python
+    build: { context: ., dockerfile: deploy/docker/python.Dockerfile, args: { APP: api } }
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *python
+    build: { context: ., dockerfile: deploy/docker/python.Dockerfile, args: { APP: api } }
+    ports: ["9310:8000"]
+
+  worker:
+    <<: *python
+    build: { context: ., dockerfile: deploy/docker/python.Dockerfile, args: { APP: api } }
+    command: ["app.worker"]
+    environment:
+      <<: *env
+      KAFKA_BOOTSTRAP: ${KAFKA_BOOTSTRAP:-}
+
+  sources:
+    <<: *python
+    build: { context: ., dockerfile: deploy/docker/python.Dockerfile, args: { APP: sources } }
+    ports: ["8001:8000"]
+
+  bot:
+    <<: *python
+    build: { context: ., dockerfile: deploy/docker/python.Dockerfile, args: { APP: bot } }
+    ports: ["8002:8000"]
+    environment:
+      <<: *env
+      JARYAN_API_URL: http://api:8000
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
+      BALE_BOT_TOKEN: ${BALE_BOT_TOKEN:-}
+      BALE_WEBHOOK_SECRET: ${BALE_WEBHOOK_SECRET:-}
+
+  alerts:
+    <<: *python
+    build: { context: ., dockerfile: deploy/docker/python.Dockerfile, args: { APP: alerts } }
+
+  normalizer:
+    <<: *python
+    build: { context: ., dockerfile: deploy/docker/python.Dockerfile, args: { APP: normalizer } }
+
+  web:
+    profiles: [app]
+    build: { context: ., dockerfile: deploy/docker/next.Dockerfile, args: { APP: web } }
+    ports: ["3310:3000"]
+    environment:
+      ENVIRONMENT: development
+      API_INTERNAL_URL: http://api:8000
+      SOURCES_INTERNAL_URL: http://sources:8000
+      APP_URL: ${JARYAN_WEB_URL:-http://localhost:3310}
+      OIDC_ISSUER: ${CORE_API_URL:-http://host.docker.internal:8080}
+      OIDC_PUBLIC_ISSUER: ${CORE_ISSUER:-http://localhost:8080}
+      RESANA_COPILOT_URL: ${CORE_ISSUER:-http://localhost:8080}/copilot
+      JARYAN_AI_ENABLED: "${JARYAN_AI_ENABLED:-true}"
+      # for this machine only
+      SESSION_SECRET: ${SESSION_SECRET:-local-only-session-secret-0000000000}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on: [api, sources]
