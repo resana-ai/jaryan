@@ -1,0 +1,13 @@
+{
+  "chart": "jaryan",
+  "images": [
+    "api",
+    "web",
+    "bot",
+    "sources",
+    "normalizer",
+    "alerts"
+  ],
+  "openapi": null,
+  "use_repository_name": false
+}
