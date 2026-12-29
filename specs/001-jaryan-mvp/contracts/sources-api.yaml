@@ -1,0 +1,1153 @@
+openapi: 3.1.0
+info:
+  title: Jaryan Sources
+  version: 0.1.0
+paths:
+  /livez:
+    get:
+      tags:
+      - Health
+      summary: Live
+      operationId: live_livez_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+                title: Response Live Livez Get
+  /readyz:
+    get:
+      tags:
+      - Health
+      summary: Ready
+      operationId: ready_readyz_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/ops/sources:
+    get:
+      tags:
+      - Staff
+      summary: List Sources
+      operationId: list_sources_v1_ops_sources_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - pending_review
+            - active
+            - paused
+            - opted_out
+            type: string
+          - type: 'null'
+          title: Status
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 100
+          title: Limit
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
+      - name: x-resana-org
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Resana-Org
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SourceView'
+                title: Response List Sources V1 Ops Sources Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Staff
+      summary: Create Source
+      description: Register a source. It waits for a policy and is not read before it is activated.
+      operationId: create_source_v1_ops_sources_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: x-resana-org
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Resana-Org
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SourceCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SourceView'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/ops/sources/{source_id}/policy:
+    put:
+      tags:
+      - Staff
+      summary: Set Policy
+      operationId: set_policy_v1_ops_sources__source_id__policy_put
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: source_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Source Id
+      - name: x-resana-org
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Resana-Org
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PolicyUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SourceView'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/ops/sources/{source_id}:
+    patch:
+      tags:
+      - Staff
+      summary: Update Source
+      operationId: update_source_v1_ops_sources__source_id__patch
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: source_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Source Id
+      - name: x-resana-org
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Resana-Org
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SourceUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SourceView'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/ops/sources/{source_id}/opt-out:
+    post:
+      tags:
+      - Staff
+      summary: Opt Out For Owner
+      description: For an owner who asked in another way, or a legal request.
+      operationId: opt_out_for_owner_v1_ops_sources__source_id__opt_out_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: source_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Source Id
+      - name: x-resana-org
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Resana-Org
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OptOutRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OptOutResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/sources/{source_id}/claim:
+    post:
+      tags:
+      - Claims
+      summary: Claim Source
+      description: Start a claim. The answer says what to publish; `POST …/claim/verify` then looks for it.
+      operationId: claim_source_v1_sources__source_id__claim_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: source_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Source Id
+      - name: x-resana-org
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Resana-Org
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClaimRequest'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClaimResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/sources/{source_id}/claim/status:
+    get:
+      tags:
+      - Claims
+      summary: Claim Status
+      description: The caller's own latest claim on this source.
+      operationId: claim_status_v1_sources__source_id__claim_status_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: source_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Source Id
+      - name: x-resana-org
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Resana-Org
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClaimResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/sources/{source_id}/claim/verify:
+    post:
+      tags:
+      - Claims
+      summary: Verify Claim
+      description: Look at the channel, name server or site for the code. The caller's word alone never verifies
+        a claim.
+      operationId: verify_claim_v1_sources__source_id__claim_verify_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: source_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Source Id
+      - name: x-resana-org
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Resana-Org
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClaimResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/sources/{source_id}/opt-out:
+    post:
+      tags:
+      - Opt-out
+      summary: Request Opt Out
+      description: Withdraw a source. Its jobs close and its texts are deleted before this answers.
+      operationId: request_opt_out_v1_sources__source_id__opt_out_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: source_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Source Id
+      - name: x-resana-org
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Resana-Org
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OptOutRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OptOutResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/sources/{source_id}/opt-out/status:
+    get:
+      tags:
+      - Opt-out
+      summary: Opt Out Status
+      operationId: opt_out_status_v1_sources__source_id__opt_out_status_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: source_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Source Id
+      - name: x-resana-org
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Resana-Org
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OptOutResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/sources/read-posting:
+    post:
+      tags:
+      - Reading
+      summary: Read Posting
+      operationId: read_posting_v1_sources_read_posting_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: x-resana-org
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Resana-Org
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostingIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostingRead'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/sources:
+    get:
+      tags:
+      - Sources
+      summary: List Sources
+      operationId: list_sources_v1_sources_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/PublicSource'
+                type: array
+                title: Response List Sources V1 Sources Get
+  /v1/sources/mine:
+    get:
+      tags:
+      - Sources
+      summary: My Sources
+      operationId: my_sources_v1_sources_mine_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: x-resana-org
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Resana-Org
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OwnSource'
+                title: Response My Sources V1 Sources Mine Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/sources/{slug}:
+    get:
+      tags:
+      - Sources
+      summary: Get Source
+      operationId: get_source_v1_sources__slug__get
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Slug
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicSource'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    AccessMode:
+      type: string
+      enum:
+      - official_api
+      - partnership_feed
+      - robots_crawl
+      - mtproto_public
+      title: AccessMode
+    ClaimMethod:
+      type: string
+      enum:
+      - channel_code
+      - dns_txt
+      - well_known
+      - email_domain
+      title: ClaimMethod
+    ClaimRequest:
+      properties:
+        claim_method:
+          $ref: '#/components/schemas/ClaimMethod'
+        mailbox:
+          anyOf:
+          - type: string
+            enum:
+            - admin
+            - administrator
+            - webmaster
+            - hostmaster
+            - postmaster
+          - type: 'null'
+          title: Mailbox
+          description: 'For email_domain: who gets the code. One of admin, administrator, webmaster, hostmaster,
+            postmaster.'
+      type: object
+      required:
+      - claim_method
+      title: ClaimRequest
+    ClaimResponse:
+      properties:
+        claim_id:
+          type: string
+          format: uuid
+          title: Claim Id
+        source_id:
+          type: string
+          format: uuid
+          title: Source Id
+        status:
+          type: string
+          enum:
+          - pending
+          - verified
+          - expired
+          title: Status
+        claim_method:
+          $ref: '#/components/schemas/ClaimMethod'
+        steps:
+          additionalProperties:
+            type: string
+          type: object
+          title: Steps
+        requested_at:
+          type: string
+          format: date-time
+          title: Requested At
+        expires_at:
+          type: string
+          format: date-time
+          title: Expires At
+        verified_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Verified At
+      type: object
+      required:
+      - claim_id
+      - source_id
+      - status
+      - claim_method
+      - steps
+      - requested_at
+      - expires_at
+      title: ClaimResponse
+    Found:
+      properties:
+        rule:
+          type: string
+          title: Rule
+        quote:
+          type: string
+          title: Quote
+      type: object
+      required:
+      - rule
+      - quote
+      title: Found
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    OptOutRequest:
+      properties:
+        reason:
+          anyOf:
+          - type: string
+            maxLength: 2000
+          - type: 'null'
+          title: Reason
+      type: object
+      title: OptOutRequest
+    OptOutResponse:
+      properties:
+        request_id:
+          type: string
+          format: uuid
+          title: Request Id
+        source_id:
+          type: string
+          format: uuid
+          title: Source Id
+        status:
+          type: string
+          const: completed
+          title: Status
+          default: completed
+        jobs_closed:
+          type: integer
+          title: Jobs Closed
+        completed_at:
+          type: string
+          format: date-time
+          title: Completed At
+      type: object
+      required:
+      - request_id
+      - source_id
+      - jobs_closed
+      - completed_at
+      title: OptOutResponse
+    OwnSource:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        slug:
+          type: string
+          title: Slug
+        name:
+          type: string
+          title: Name
+        kind:
+          type: string
+          title: Kind
+        domain:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Domain
+        channel_handle:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Channel Handle
+        claimed:
+          type: boolean
+          title: Claimed
+        active_jobs:
+          type: integer
+          title: Active Jobs
+        status:
+          type: string
+          title: Status
+      type: object
+      required:
+      - id
+      - slug
+      - name
+      - kind
+      - domain
+      - channel_handle
+      - claimed
+      - active_jobs
+      - status
+      title: OwnSource
+    PolicyUpdate:
+      properties:
+        allowed_access_modes:
+          items:
+            $ref: '#/components/schemas/AccessMode'
+          type: array
+          title: Allowed Access Modes
+        robots_allowed:
+          type: boolean
+          title: Robots Allowed
+          default: false
+        tos_reviewed:
+          type: boolean
+          title: Tos Reviewed
+          description: You have read the source's terms now, and they allow this.
+        redistribution:
+          type: boolean
+          title: Redistribution
+          default: false
+        display_full_text:
+          type: boolean
+          title: Display Full Text
+          default: false
+        requests_per_minute:
+          type: integer
+          maximum: 60.0
+          minimum: 1.0
+          title: Requests Per Minute
+          default: 10
+      type: object
+      required:
+      - allowed_access_modes
+      - tos_reviewed
+      title: PolicyUpdate
+    PolicyView:
+      properties:
+        allowed_access_modes:
+          items:
+            type: string
+          type: array
+          title: Allowed Access Modes
+        robots_allowed:
+          type: boolean
+          title: Robots Allowed
+        tos_reviewed_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Tos Reviewed At
+        redistribution:
+          type: boolean
+          title: Redistribution
+        display_full_text:
+          type: boolean
+          title: Display Full Text
+        requests_per_minute:
+          type: integer
+          title: Requests Per Minute
+      type: object
+      required:
+      - allowed_access_modes
+      - robots_allowed
+      - tos_reviewed_at
+      - redistribution
+      - display_full_text
+      - requests_per_minute
+      title: PolicyView
+    PostingIn:
+      properties:
+        text:
+          anyOf:
+          - type: string
+            maxLength: 20000
+            minLength: 20
+          - type: 'null'
+          title: Text
+        url:
+          anyOf:
+          - type: string
+            maxLength: 2083
+            minLength: 1
+            format: uri
+          - type: 'null'
+          title: Url
+      type: object
+      title: PostingIn
+    PostingRead:
+      properties:
+        title:
+          type: string
+          title: Title
+        company:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Company
+        city:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: City
+        remote_mode:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Remote Mode
+        employment_type:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Employment Type
+        seniority_level:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Seniority Level
+        salary_min:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Salary Min
+        salary_max:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Salary Max
+        skills:
+          items:
+            type: string
+          type: array
+          title: Skills
+        warnings:
+          items:
+            $ref: '#/components/schemas/Found'
+          type: array
+          title: Warnings
+        only_title:
+          type: boolean
+          title: Only Title
+        url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Url
+      type: object
+      required:
+      - title
+      - company
+      - city
+      - remote_mode
+      - employment_type
+      - seniority_level
+      - salary_min
+      - salary_max
+      - skills
+      - warnings
+      - only_title
+      - url
+      title: PostingRead
+    PublicSource:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        slug:
+          type: string
+          title: Slug
+        name:
+          type: string
+          title: Name
+        kind:
+          type: string
+          title: Kind
+        domain:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Domain
+        channel_handle:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Channel Handle
+        claimed:
+          type: boolean
+          title: Claimed
+        active_jobs:
+          type: integer
+          title: Active Jobs
+      type: object
+      required:
+      - id
+      - slug
+      - name
+      - kind
+      - domain
+      - channel_handle
+      - claimed
+      - active_jobs
+      title: PublicSource
+    SourceCreate:
+      properties:
+        slug:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9-]{1,98}$
+          title: Slug
+        name:
+          type: string
+          maxLength: 255
+          minLength: 1
+          title: Name
+        kind:
+          type: string
+          enum:
+          - rss
+          - atom
+          - greenhouse
+          - telegram
+          - bale
+          title: Kind
+        access_mode:
+          $ref: '#/components/schemas/AccessMode'
+        url:
+          type: string
+          maxLength: 1000
+          pattern: ^https://[^\s/]+\S*$
+          title: Url
+        domain:
+          anyOf:
+          - type: string
+            maxLength: 255
+            pattern: ^(?:[a-z0-9-]+\.)+[a-z0-9-]{2,}$
+          - type: 'null'
+          title: Domain
+        channel_handle:
+          anyOf:
+          - type: string
+            pattern: ^[A-Za-z0-9_]{4,64}$
+          - type: 'null'
+          title: Channel Handle
+      type: object
+      required:
+      - slug
+      - name
+      - kind
+      - access_mode
+      - url
+      title: SourceCreate
+    SourceUpdate:
+      properties:
+        name:
+          anyOf:
+          - type: string
+            maxLength: 255
+            minLength: 1
+          - type: 'null'
+          title: Name
+        url:
+          anyOf:
+          - type: string
+            maxLength: 1000
+            pattern: ^https://[^\s/]+\S*$
+          - type: 'null'
+          title: Url
+        status:
+          anyOf:
+          - type: string
+            enum:
+            - active
+            - paused
+          - type: 'null'
+          title: Status
+      type: object
+      title: SourceUpdate
+    SourceView:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        slug:
+          type: string
+          title: Slug
+        name:
+          type: string
+          title: Name
+        kind:
+          type: string
+          title: Kind
+        access_mode:
+          type: string
+          title: Access Mode
+        url:
+          type: string
+          title: Url
+        domain:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Domain
+        channel_handle:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Channel Handle
+        status:
+          type: string
+          title: Status
+        claimed:
+          type: boolean
+          title: Claimed
+        last_fetched_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Last Fetched At
+        last_error:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Last Error
+        policy:
+          anyOf:
+          - $ref: '#/components/schemas/PolicyView'
+          - type: 'null'
+      type: object
+      required:
+      - id
+      - slug
+      - name
+      - kind
+      - access_mode
+      - url
+      - domain
+      - channel_handle
+      - status
+      - claimed
+      - last_fetched_at
+      - last_error
+      - policy
+      title: SourceView
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+    VerifyRequest:
+      properties:
+        code:
+          anyOf:
+          - type: string
+            maxLength: 64
+          - type: 'null'
+          title: Code
+          description: 'For email_domain: the code from the email.'
+      type: object
+      title: VerifyRequest
+  securitySchemes:
+    HTTPBearer:
+      type: http
+      description: Access token from Sign in with Resana
+      scheme: bearer
