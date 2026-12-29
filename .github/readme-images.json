@@ -1,0 +1,19 @@
+{
+  "docs/guide/badges/agents.svg": "92ae001a20ec0895e0eeb6c0bb045587182b91148108f7da66b7b1f51f723e4a",
+  "docs/guide/badges/features.svg": "6e7b01269c51abe3e7085b1ce4e2b25abab71fca8231d517bc1900d344a7145d",
+  "docs/guide/badges/interfaces.svg": "4c503dc30947267e3bd6bb092d39438f326b897ac27ca629723350026f958703",
+  "docs/guide/badges/kubernetes.svg": "a9fe56f40654b85bb8028f23521a7e9c4f50f1d8c9e8a77cbe44b956a6ba85ee",
+  "docs/guide/figures/ai.svg": "1bc8a75b1fe9a2edbf2814cc53d5589a509cb49ebf539b0dd23537e4d97f3044",
+  "docs/guide/figures/guide-search-jobs.svg": "9473ba0af2beea33c5de6724d68bdf9a5e4e5a0a587f639bb61283800d5dde4e",
+  "docs/guide/figures/infrastructure.svg": "719279d07bfbf29e83cf841271d2bbb080c988a67a2690133e77ce23773d7076",
+  "docs/guide/figures/kubernetes.svg": "03f746c86e4663209f3f2570b64a20f62277983c4a4b5fb39fa9ecb31e65724c",
+  "docs/images/assistant-guide.png": "e4e55b8c581b5ae59685ea9e03bc6b45947d6aaab43a6655d84640f7bd942547",
+  "docs/images/journey.gif": "51479b5190fa10dbcd132bc687de1ab1c201f4e31623f0962d23798f5ef76b57",
+  "docs/images/journey.png": "b3d4756957ab8cbe24ab109904576c593eb653cbf53262952a6703c7402b37b4",
+  "docs/images/manual-dark.png": "7537aba69f0e528dfc77b250bf4fa4c567b5623633c9bdcdb9a311aa4edccbe6",
+  "docs/images/resana-dark.png": "d156be6da7de7ca7b739edcc1f0bf163c6ec2c0fe17c890be2abb4e4f8072b1b",
+  "docs/images/system-design.png": "ccd38d922c7ca1b96a6cca0c3a15edb5ac050a1a5183b5f568b4f1dbb9e5465a",
+  "docs/images/system-design.svg": "29554cd0ce34a659cbcfa3e92d6e75dda038325111f3643062300f76ac032dcf",
+  "docs/images/workspace.png": "e0acfb9ebc51262b8cfdedb991e20fde8edd9c727c6090dee9203d7ebd020b80",
+  "services/jaryan-web/public/reference/mark.svg": "f1c5ac63739097dda0fd0a3aac82289803bfa8910fa1cdd692ea4aa83a1b9b11"
+}
