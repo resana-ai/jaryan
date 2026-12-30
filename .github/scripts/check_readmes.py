@@ -25,12 +25,8 @@ IMAGES = re.compile(
     r"""!\[[^\]\n]*\]\(\s*<?([^)\s>]+)|<(?:img|source)\s+[^>]*?\b(?:srcset|src)=["']([^"']+)""",
     re.I,
 )
-IMAGE_LINK = re.compile(
-    r"""(?:\]\(|href=['"])([^\s)'"]+\.(?:svg|png|gif|jpe?g|webp))(?:\)|['"])""", re.I
-)
-TEXT = re.compile(
-    r"[\u0600-\u06ff\u0750-\u077f\u0870-\u08ff\ufb50-\ufdff\ufe70-\ufeff\U0001ee00-\U0001eeff]"
-)
+IMAGE_LINK = re.compile(r"""(?:\]\(|href=['"])([^\s)'"]+\.(?:svg|png|gif|jpe?g|webp))(?:\)|['"])""", re.I)
+TEXT = re.compile(r"[\u0600-\u06ff\u0750-\u077f\u0870-\u08ff\ufb50-\ufdff\ufe70-\ufeff\U0001ee00-\U0001eeff]")
 README = re.compile(r"readme(?:\.[a-z.-]+)?$", re.I)
 
 
@@ -92,9 +88,7 @@ def check_front_page(root: Path) -> list[str]:
     }
     for label in ("NOTE", "TIP", "IMPORTANT", "WARNING", "CAUTION"):
         required[label] = f"> [!{label}]"
-    issues = [
-        f"{name} is missing from README.md" for name, text in required.items() if text not in page
-    ]
+    issues = [f"{name} is missing from README.md" for name, text in required.items() if text not in page]
     if re.search(
         r"Engineering reference|Product architecture, configuration, tests and operating notes",
         page,

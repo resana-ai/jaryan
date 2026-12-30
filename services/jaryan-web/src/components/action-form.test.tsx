@@ -4,6 +4,39 @@ import { Activity } from "react";
 import { expect, it, vi } from "vitest";
 import { ActionForm, Fresh } from "./action-form";
 
+it("resets a successful report only once so the next reason and privacy choice stay selected", async () => {
+  const submitted: FormData[] = [];
+  const action = async (form: FormData) => {
+    submitted.push(form);
+    return { ok: true as const, data: undefined };
+  };
+  render(
+    <ActionForm action={action} reset aria-label="Report">
+      <select aria-label="Reason" name="reason">
+        <option value="scam">Scam</option>
+        <option value="wrong_info">Incorrect information</option>
+      </select>
+      <input type="checkbox" aria-label="Anonymous" name="anonymous" />
+      <button type="submit">Send</button>
+    </ActionForm>,
+  );
+  const form = screen.getByRole("form", { name: "Report" });
+  const resets = vi.fn();
+  form.addEventListener("reset", resets);
+  const user = userEvent.setup();
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    await user.selectOptions(screen.getByLabelText("Reason"), "wrong_info");
+    await user.click(screen.getByLabelText("Anonymous"));
+    await user.click(screen.getByText("Send"));
+    await waitFor(() => expect(submitted).toHaveLength(attempt));
+    expect(submitted.at(-1)?.get("reason")).toBe("wrong_info");
+    expect(submitted.at(-1)?.get("anonymous")).toBe("on");
+    expect(screen.getByLabelText("Reason")).toHaveValue("scam");
+    expect(screen.getByLabelText("Anonymous")).not.toBeChecked();
+    expect(resets).toHaveBeenCalledTimes(attempt);
+  }
+});
+
 it("starts the form again after its page was hidden, as Next does with a page that was left", async () => {
   const page = (mode: "visible" | "hidden") => (
     <Activity mode={mode}>

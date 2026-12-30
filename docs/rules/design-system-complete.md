@@ -151,7 +151,7 @@ All services must load local font assets from `/public/fonts` without external G
 ### Font Declarations
 ```css
 @font-face {
-  font-family: 'IRANYekan';
+  font-family: 'Estedad';
   src: url('/fonts/iranyekan-regular.woff') format('woff');
   font-weight: 400;
   font-style: normal;
@@ -159,7 +159,7 @@ All services must load local font assets from `/public/fonts` without external G
 }
 
 @font-face {
-  font-family: 'IRANYekan';
+  font-family: 'Estedad';
   src: url('/fonts/iranyekan-medium.woff') format('woff');
   font-weight: 500;
   font-style: normal;
@@ -167,7 +167,7 @@ All services must load local font assets from `/public/fonts` without external G
 }
 
 @font-face {
-  font-family: 'IRANYekan';
+  font-family: 'Estedad';
   src: url('/fonts/iranyekan-bold.woff') format('woff');
   font-weight: 700;
   font-style: normal;
@@ -175,7 +175,7 @@ All services must load local font assets from `/public/fonts` without external G
 }
 
 @font-face {
-  font-family: 'Cube';
+  font-family: 'Sora Variable';
   src: url('/fonts/cube.woff') format('woff');
   font-weight: normal;
   font-style: normal;
@@ -185,13 +185,13 @@ All services must load local font assets from `/public/fonts` without external G
 /* RTL / Persian Typography */
 html[lang="fa"],
 html[dir="rtl"] {
-  font-family: 'IRANYekan', Tahoma, sans-serif;
+  font-family: 'Estedad', Tahoma, sans-serif;
 }
 
 /* LTR / English Typography */
 html[lang="en"],
 html[dir="ltr"] {
-  font-family: 'Cube', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Sora Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 ```
 

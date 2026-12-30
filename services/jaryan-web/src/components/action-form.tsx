@@ -75,19 +75,15 @@ export function ActionForm<T>({
   "aria-label"?: string;
 }) {
   const [key, setKey] = useState(() => crypto.randomUUID());
-  const ref = useRef<HTMLFormElement>(null);
-  // React empties a form after every action, also one the API refused; nobody should have to type it all again
+  // React resets the form when the action commits. A second, earlier reset can
+  // clear the next entry's fields while the person is already filling them in.
   const hold = useRef(false);
   const [state, dispatch] = useActionState(async (_: ActionResult<T> | null, form: FormData) => {
     const result = await action(form);
-    hold.current = !result.ok || keep;
+    hold.current = !result.ok || (keep && !reset);
     report(result, success);
     if (result.ok) {
       setKey(crypto.randomUUID());
-      if (reset) {
-        hold.current = false;
-        ref.current?.reset();
-      }
       onSuccess?.(result);
     }
     return result;
@@ -95,7 +91,6 @@ export function ActionForm<T>({
   const fields = state && !state.ok ? state.error.fields : undefined;
   return (
     <form
-      ref={ref}
       id={id}
       action={dispatch}
       onReset={(event) => {
