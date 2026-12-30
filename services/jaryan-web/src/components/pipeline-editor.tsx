@@ -5,7 +5,7 @@ import { Input } from "@resana/ui/input";
 import { SectionTitle } from "@resana/ui/section-title";
 import { NativeSelect } from "@resana/ui/select";
 import { ArrowDown, ArrowUp, Plus, Save, Trash2 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useRef, useState } from "react";
 import { savePipeline } from "@/lib/mutations";
 import { KINDS, type Lane, laneName, MAX_FIELDS, MAX_LANES, type OwnField, TONES } from "@/lib/pipeline";
@@ -56,6 +56,7 @@ const card = "rounded-card border border-line bg-surface p-5";
 export function PipelineEditor({ board }: { board: { lanes: Lane[]; fields: OwnField[]; version: number } }) {
   const t = useTranslations("pipeline");
   const names = useTranslations("tracker");
+  const separator = useLocale() === "en" ? "," : "،";
   const count = useRef(0);
   const fresh = () => `new-${++count.current}`;
   const [lanes, setLanes] = useState<Draft<Lane>[]>(() => board.lanes.map((lane) => ({ ...lane, row: lane.key })));
@@ -128,7 +129,7 @@ export function PipelineEditor({ board }: { board: { lanes: Lane[]; fields: OwnF
               </Labelled>
               {item.kind === "choice" ? (
                 <Labelled label={t("options")}>
-                  <Input value={(item.options ?? []).join("،")} required maxLength={400} placeholder={t("optionsHint")} onChange={(event) => field(item.row, { options: event.target.value.split(/[،,]/) })} />
+                  <Input value={(item.options ?? []).join(separator)} required maxLength={400} placeholder={t("optionsHint")} onChange={(event) => field(item.row, { options: event.target.value.split(/[،,]/) })} />
                 </Labelled>
               ) : null}
             </Row>

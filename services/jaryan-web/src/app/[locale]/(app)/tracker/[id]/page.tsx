@@ -122,7 +122,7 @@ export default async function CardPage({ params, searchParams }: RecordProps) {
                     <OwnFieldInput key={field.key} field={field} value={card.extra[field.key] ?? ""} />
                   ))}
                 </div>
-                <TextField name="tags" label={t("tags")} hint={t("commas")} maxLength={500} defaultValue={card.tags.join("، ")} />
+                <TextField name="tags" label={t("tags")} hint={t("commas")} maxLength={500} defaultValue={card.tags.join(f.locale === "en" ? ", " : "، ")} />
                 <AreaField name="notes" label={t("notes")} rows={5} maxLength={5000} defaultValue={card.notes ?? ""} />
                 <SubmitButton className="justify-self-start">
                   <Save aria-hidden /> {t("save")}

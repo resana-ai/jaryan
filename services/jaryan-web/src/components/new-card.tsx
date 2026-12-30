@@ -3,7 +3,7 @@
 import { Alert } from "@resana/ui/alert";
 import { Button } from "@resana/ui/button";
 import { ClipboardList, Plus, ScanText } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import type { components } from "@/lib/api/sources";
 import { createCard, readPosting } from "@/lib/mutations";
@@ -103,6 +103,7 @@ export function NewCard({ draft, lanes }: { draft: CardDraft; lanes: { value: st
 /** What a card has no field for goes to its notes, where the person can change it. */
 function useDetails(read: Read | null): string | undefined {
   const t = useTranslations("job");
+  const locale = useLocale();
   const pay = usePay();
   if (!read) return undefined;
   const money = pay(read);
@@ -112,7 +113,7 @@ function useDetails(read: Read | null): string | undefined {
     read.employment_type ? `${t("employment")}: ${t(`type.${read.employment_type as "full_time"}`)}` : null,
     read.seniority_level ? `${t("seniority")}: ${t(`level.${read.seniority_level as "junior"}`)}` : null,
     money ? `${t("pay")}: ${money}` : null,
-    read.skills.length ? `${t("skills")}: ${read.skills.join("، ")}` : null,
+    read.skills.length ? `${t("skills")}: ${read.skills.join(locale === "en" ? ", " : "، ")}` : null,
   ];
   return lines.filter(Boolean).join("\n") || undefined;
 }

@@ -8,7 +8,7 @@ const actions = vi.hoisted(() => ({ readPosting: vi.fn(), createCard: vi.fn() })
 vi.mock("@/lib/mutations", () => actions);
 const parsed = {
   ok: true, data: { title: "Copy editor", company: "City Press", url: null, city: "Shiraz",
-    skills: ["Editing"], warnings: [], only_title: false },
+    skills: ["Editing", "Proofreading"], warnings: [], only_title: false },
 };
 const lanes = [{ value: "saved", label: "Saved" }, { value: "sent", label: "Applied" }];
 
@@ -64,7 +64,7 @@ it.each(["en", "fa"] as const)("keeps edited fields until the person chooses to 
   await userEvent.keyboard("{Enter}");
   expect(field("title")).toHaveValue("Copy editor");
   await waitFor(() => expect(field("title")).toHaveFocus());
-  expect(field("notes").value).toContain("Editing");
+  expect(field("notes").value).toContain(locale === "en" ? "Editing, Proofreading" : "Editing، Proofreading");
   expect(field("external_url")).toHaveValue("");
   expect(field("lane")).toHaveValue("sent");
   expect(actions.createCard).not.toHaveBeenCalled();

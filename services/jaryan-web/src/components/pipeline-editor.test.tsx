@@ -34,3 +34,19 @@ it("adds, names and moves a lane and a field, and sends the whole board with the
   expect(board.lanes[5]).toEqual({ name: "آزمون فنی", tone: "neutral", stage: "interview" });
   expect(board.fields).toEqual([{ name: "اولویت", kind: "choice", options: ["بالا", "پایین"] }]);
 });
+
+it("keeps board choices in the selected language while accepting both separators", async () => {
+  const user = userEvent.setup();
+  renderUI(<PipelineEditor board={{ lanes, version: 2, fields: [
+    { key: "interest", name: "Interest", kind: "choice", options: ["High", "Medium"] },
+  ] }} />, "en");
+  const choices = screen.getByLabelText("Choices");
+  expect(choices).toHaveValue("High,Medium");
+  await user.type(choices, "، Low, Maybe");
+  expect(choices).toHaveValue("High,Medium, Low, Maybe");
+  expect(save).not.toHaveBeenCalled();
+  await user.click(screen.getByRole("button", { name: "Save board" }));
+  await waitFor(() => expect(save).toHaveBeenCalledOnce());
+  const board = JSON.parse(String(save.mock.lastCall![0].get("board")));
+  expect(board.fields[0].options).toEqual(["High", "Medium", "Low", "Maybe"]);
+});
