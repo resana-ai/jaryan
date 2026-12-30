@@ -1,11 +1,11 @@
 // @vitest-environment node
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { SESSION_COOKIE } from "@/lib/constants";
-import { GET as feed } from "./calendar/[token]/route";
-import { GET as calendar } from "./calendar/route";
-import { GET as board } from "./export/board/route";
-import { GET as personal } from "./export/route";
-import { GET as attachment } from "./files/[card]/[file]/route";
+import { GET as feed } from "./api/calendar/[token]/route";
+import { GET as calendar } from "./api/calendar/route";
+import { GET as board } from "./api/export/board/route";
+import { GET as personal } from "./api/export/route";
+import { GET as attachment } from "./api/files/[card]/[file]/route";
 
 const session = new Map<string, { value: string }>();
 const api = "http://127.0.0.1:9310";
