@@ -71,6 +71,14 @@ Search for remote support roles. Compare the posting date, employer and original
 
 ![See how five applications led to two interviews and one offer in this example.](docs/images/detail.png)
 
+### Give every application a next step
+
+Arrange the columns in the order you actually use, from saved roles to signed offers. Open a card after an interview, record the contact and add a follow-up date. You can return to the original posting without searching your inbox.
+
+**[Name and reorder the stages of your job search.](docs/guide/en/features.md)**
+
+![Name and reorder the stages of your job search.](docs/images/page.png)
+
 ## AI agents and human review
 
 <p>
@@ -113,6 +121,10 @@ sequenceDiagram
 
 > [!CAUTION]
 > A saved posting can outlive the opening. Reopen the original listing and check who receives the application before sending any documents.
+
+**[Keep the employer, résumé, interview and next steps on one application card.](docs/guide/en/features.md)**
+
+![Keep the employer, résumé, interview and next steps on one application card.](docs/images/context.png)
 
 ## System design
 
@@ -261,6 +273,8 @@ The sample chart renders **48 Kubernetes objects** without test hooks. Open the 
 <a href="docs/releases.md"><img src="docs/guide/badges/ghcr.svg" alt="GHCR" height="28"></a>
 <a href=".github/workflows/release.yml"><img src="docs/guide/badges/signatures.svg" alt="Signatures" height="28"></a>
 </p>
+
+[Download the release package](https://github.com/resana-ai/jaryan/releases) · [Browse GitHub Packages](https://github.com/orgs/resana-ai/packages)
 
 Before rolling out Jaryan, match the signed container images to the Helm chart and Git commit. The [release guide](docs/releases.md) lists the image paths, checksums and verification commands.
 
