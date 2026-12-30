@@ -36,7 +36,7 @@ The primary remediation tracks are:
 
 ## Constitution Check
 
-*GATE: Evaluation against Resana Constitution (`.specify/memory/constitution.md`)*
+*GATE: Evaluation against Resana Constitution*
 
 - **✅ I. Independent Product Identity**: Standalone domain `jaryan.resana.ai`, distinct DB schemas (`jaryan_*`), isolated repository structure.
 - **✅ II. Legal Compliance & Source Attribution**: Mandatory canonical links, priority redirection (career page > partner board > remote board > channel), and 24-hour opt-out hard deletion.
