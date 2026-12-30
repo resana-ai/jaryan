@@ -13,8 +13,9 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY services/jaryan-${APP}/package.json services/jaryan-${APP}/
 COPY packages/ts-config/package.json packages/ts-config/
 COPY packages/ui/package.json packages/ui/
+# The copied manifests already select the app and its workspace dependencies.
 RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
-    pnpm install --frozen-lockfile --filter "./services/jaryan-${APP}..."
+    pnpm install --frozen-lockfile
 
 FROM deps AS build
 ARG APP=web
@@ -24,6 +25,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm --filter "./services/jaryan-${APP}" build
 
 FROM ${MIRROR}/${NODE_IMAGE} AS runtime
+# Refresh BusyBox and its matching applets without changing the Node runtime.
+RUN apk add --no-cache --upgrade 'busybox>=1.38.0-r12'
 ARG APP=web
 LABEL org.opencontainers.image.source="https://github.com/resana-ai/jaryan" \
       org.opencontainers.image.vendor="Resana AI" \
