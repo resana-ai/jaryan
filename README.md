@@ -1,14 +1,24 @@
-<p align="center"><img src="services/jaryan-web/public/reference/mark.svg" alt="Jaryan" width="80" height="80"></p>
+<p align="center"><img src="services/jaryan-web/public/reference/mark.svg" alt="Jaryan" width="64" height="64"></p>
 
 <h1 align="center">Jaryan</h1>
 
-<p align="center"><strong>Turn an open tab into a job you can follow up on.</strong></p>
+<p align="center"><strong>Find the posting. Remember the follow-up.</strong></p>
+
+Jaryan keeps your job search connected to the original listing. Check the source, save promising opportunities and track what happened after you applied. A single report shows which applications are turning into interviews.
 
 <p align="center">
-<a href="docs/guide/en/features.md"><img src="docs/guide/badges/features.svg" alt="14 feature guides" height="28"></a>
-<a href="docs/guide/en/interfaces.md"><img src="docs/guide/badges/interfaces.svg" alt="76 API operations" height="28"></a>
-<a href="docs/guide/en/agents.md"><img src="docs/guide/badges/agents.svg" alt="2 guided workflows" height="28"></a>
-<a href="docs/guide/en/deployment.md"><img src="docs/guide/badges/kubernetes.svg" alt="7 Kubernetes workloads" height="28"></a>
+<a href="docs/guide/en/features.md"><img src="docs/guide/badges/features.svg" alt="14 Guides" height="28"></a>
+<a href="docs/guide/en/interfaces.md#http-operations"><img src="docs/guide/badges/interfaces.svg" alt="76 API" height="28"></a>
+<a href="docs/guide/en/agents.md#registered-workflows"><img src="docs/guide/badges/agents.svg" alt="2 Workflows" height="28"></a>
+<a href="docs/guide/en/interfaces.md#mcp-tools"><img src="docs/guide/badges/tools.svg" alt="39 MCP tools" height="28"></a>
+<a href="docs/guide/en/deployment.md#deploy-kubernetes"><img src="docs/guide/badges/kubernetes.svg" alt="7 Workloads" height="28"></a>
+</p>
+
+<p align="center">
+<a href="DEVELOPMENT.md"><img src="docs/guide/badges/python.svg" alt="Python" height="28"></a>
+<a href="docs/guide/en/interfaces.md"><img src="docs/guide/badges/fastapi.svg" alt="FastAPI" height="28"></a>
+<a href="docs/architecture/system.json"><img src="docs/guide/badges/postgres.svg" alt="PostgreSQL" height="28"></a>
+<a href="docs/guide/en/index.md"><img src="docs/guide/badges/web.svg" alt="Next.js" height="28"></a>
 </p>
 
 <p align="center">
@@ -24,15 +34,23 @@
 </a>
 </p>
 
-Search openings from many sources in one place, set alerts and track every application.
+**1** [Search jobs](docs/guide/en/features.md#topic-search-jobs) · **2** [Check a posting before you apply](docs/guide/en/features.md#topic-check-posting) · **3** [Save postings for later](docs/guide/en/features.md#topic-save-jobs)
 
-[View a static illustration](docs/images/journey.png) · [Open the animated workflow](docs/images/journey.gif)
+### Inside Jaryan
+
+Turn an open tab into a job you can follow up on. Search openings from many sources in one place, set alerts and track every application.
+
+[![Jaryan home in dark mode](docs/images/resana-dark.png)](docs/guide/en/index.md)
 
 ## Start with a real task
 
 ### Find a remote job worth following up on
 
 Search for remote support roles. Compare the posting date, employer and original source before saving one opening. Set a reminder and check its position on the board when the employer replies.
+
+![Jaryan workspace in English](docs/images/workspace.png)
+
+### Follow the workflow
 
 <p align="center"><img src="docs/guide/figures/guide-search-jobs.svg" alt="Search jobs" width="624"></p>
 
@@ -42,12 +60,23 @@ Search for remote support roles. Compare the posting date, employer and original
 | 2 | [Check a posting before you apply](docs/guide/en/features.md#topic-check-posting) | Follow the source link. Report a mismatch without including personal details. |
 | 3 | [Save postings for later](docs/guide/en/features.md#topic-save-jobs) | Reopen Saved jobs. The entry stays there even if the original posting closes. |
 
-![Jaryan workspace in English](docs/images/workspace.png)
+**[Review eight applications by stage and pick a follow-up.](docs/guide/en/features.md)**
+
+![Review eight applications by stage and pick a follow-up.](docs/images/workflow.png)
 
 > [!TIP]
 > **The saved job belongs to the signed-in account.** Follow the original posting before applying. Check the date, location and employer. If two listings describe one vacancy, keep the current source and review the saved record before preparing a new application.
 
+**[See how five applications led to two interviews and one offer in this example.](docs/guide/en/features.md)**
+
+![See how five applications led to two interviews and one offer in this example.](docs/images/detail.png)
+
 ## AI agents and human review
+
+<p>
+<a href="docs/guide/en/agents.md"><img src="docs/guide/badges/copilot.svg" alt="AI assistant" height="28"></a>
+<a href="docs/guide/en/agents.md#access-and-effects"><img src="docs/guide/badges/permissions.svg" alt="Permissions" height="28"></a>
+</p>
 
 Open Copilot in the relevant account. Try this request against a record you can inspect.
 
@@ -119,6 +148,10 @@ Use the [interface inventory](docs/guide/en/interfaces.md) to identify the opera
 
 ## Install with Docker
 
+<p>
+<a href="docs/guide/en/deployment.md#deploy-docker"><img src="docs/guide/badges/docker.svg" alt="Docker Compose" height="28"></a>
+</p>
+
 Run these commands in a checkout of this repository with Docker, Compose v2 and Make available. Start Core first. Reserve host port 5433 for Jaryan PostgreSQL. The app profile starts the API, source directory and web client with their dependencies. Use a distinct server-side session secret and register the service credential for connected calls. Keep alerts and bot delivery off during rehearsal.
 
 ```bash
@@ -137,6 +170,10 @@ docker compose --profile app logs --tail=60 api web sources
 [Deployment guide](docs/guide/en/deployment.md) · [First workflow](docs/guide/en/features.md) · [Developer setup](DEVELOPMENT.md)
 
 ## Kubernetes and Helm
+
+<p>
+<a href="docs/guide/en/deployment.md#deploy-kubernetes"><img src="docs/guide/badges/helm.svg" alt="Helm" height="28"></a>
+</p>
 
 <p align="center"><img src="docs/guide/figures/kubernetes.svg" alt="Jaryan Helm chart and 7 workloads" width="624"></p>
 
@@ -174,6 +211,10 @@ Compare the last source update, normalized records and the public search index. 
 
 ## Ansible release checks
 
+<p>
+<a href="docs/guide/en/deployment.md#deploy-ansible"><img src="docs/guide/badges/ansible.svg" alt="Ansible" height="28"></a>
+</p>
+
 Use [the release playbook](deploy/ansible/release.yml) from the product checkout. The initial check leaves the cluster unchanged. Prepare an absolute, private values file for your target environment.
 
 ```bash
@@ -188,6 +229,13 @@ ansible-playbook -i localhost, deploy/ansible/release.yml --check
 [Review values, rollout and recovery](docs/guide/en/deployment.md) before enabling an install. Choose a single owner for a release. Check the existing state before switching tools.
 
 ## OpenTofu, Terraform and GitOps
+
+<p>
+<a href="docs/guide/en/deployment.md#deploy-infrastructure"><img src="docs/guide/badges/tofu.svg" alt="OpenTofu" height="28"></a>
+<a href="deploy/cloud/preview/main.tf"><img src="docs/guide/badges/terraform.svg" alt="Terraform" height="28"></a>
+<a href="docs/guide/en/deployment.md#deploy-vagrant"><img src="docs/guide/badges/vagrant.svg" alt="Vagrant" height="28"></a>
+<a href="docs/guide/en/deployment.md#deploy-flux"><img src="docs/guide/badges/flux.svg" alt="Flux GitOps" height="28"></a>
+</p>
 
 <p align="center"><img src="docs/guide/figures/infrastructure.svg" alt="OpenTofu, Helm and Terraform" width="624"></p>
 
@@ -209,13 +257,16 @@ The sample chart renders **48 Kubernetes objects** without test hooks. Open the 
 
 ### Verify a release from GitHub and GHCR
 
+<p>
+<a href="docs/releases.md"><img src="docs/guide/badges/ghcr.svg" alt="GHCR" height="28"></a>
+<a href=".github/workflows/release.yml"><img src="docs/guide/badges/signatures.svg" alt="Signatures" height="28"></a>
+</p>
+
 Before rolling out Jaryan, match the signed container images to the Helm chart and Git commit. The [release guide](docs/releases.md) lists the image paths, checksums and verification commands.
 
 [Follow the release, VM and GitOps instructions](docs/guide/en/deployment.md) · [Explore the interactive guide](docs/explore.html#infrastructure)
 
 ## Explore the guides
-
-[![Jaryan home in dark mode](docs/images/resana-dark.png)](docs/guide/en/index.md)
 
 [![Jaryan interactive manual in dark mode](docs/images/manual-dark.png)](docs/explore.html)
 
