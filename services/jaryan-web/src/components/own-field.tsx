@@ -7,8 +7,11 @@ export function OwnFieldInput({ field, value }: { field: OwnField; value: string
   const t = useTranslations("pipeline");
   const name = `extra.${field.key}`;
   if (field.kind === "date") return <DateField name={name} label={field.name} defaultValue={value || null} />;
-  if (field.kind === "choice")
-    return <SelectField name={name} label={field.name} defaultValue={value} options={[{ value: "", label: t("none") }, ...(field.options ?? []).map((option) => ({ value: option, label: option }))]} />;
+  if (field.kind === "choice") {
+    const options = (field.options ?? []).map((option) => ({ value: option, label: option }));
+    if (value && !field.options?.includes(value)) options.unshift({ value, label: t("retiredChoice", { value }) });
+    return <SelectField name={name} label={field.name} defaultValue={value} options={[{ value: "", label: t("none") }, ...options]} />;
+  }
   return (
     <div>
       {field.kind === "number" ? <input type="hidden" name={`number.${field.key}`} value="1" /> : null}

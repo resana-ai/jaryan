@@ -829,6 +829,7 @@
     "options": "Choices",
     "optionsHint": "High, medium, low",
     "none": "Not chosen",
+    "retiredChoice": "{value} (saved on this card, no longer on the list)",
     "up": "Move {name} up",
     "down": "Move {name} down",
     "remove": "Remove {name}",
