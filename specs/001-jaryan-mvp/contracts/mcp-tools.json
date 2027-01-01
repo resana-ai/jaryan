@@ -596,7 +596,7 @@
             "anyOf": [
               {
                 "maxLength": 1000,
-                "pattern": "^https?://",
+                "pattern": "^https?://[^ \\t\\r\\n]+$",
                 "type": "string"
               },
               {
