@@ -105,6 +105,8 @@ export default async function CardPage({ params, searchParams }: RecordProps) {
               <ActionForm key={card.version} action={updateCard} success={t("changed")} className="grid gap-5">
                 <input type="hidden" name="id" value={id} />
                 <input type="hidden" name="version" value={card.version} />
+                <input type="hidden" name="interview_at_saved" value={card.interview_at ?? ""} />
+                <input type="hidden" name="next_action_at_saved" value={card.next_action_at ?? ""} />
                 <div className="grid items-start gap-4 sm:grid-cols-2">
                   <TextField name="title" label={t("jobTitle")} required maxLength={500} defaultValue={card.title} />
                   <TextField name="company_name" label={t("company")} maxLength={255} defaultValue={card.company_name ?? ""} />

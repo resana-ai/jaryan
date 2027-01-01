@@ -1,5 +1,6 @@
 "use server";
 
+import { toLatinDigits } from "@resana/ui/format";
 import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -131,11 +132,19 @@ export async function previewAlert(address: string, titles = "", employers = "")
 
 // ---- tracker
 
+/** The form only displays minutes. Resending an unchanged time would discard seconds and reschedule reminders. */
+function changedMoment(form: FormData, name: "interview_at" | "next_action_at") {
+  const saved = text(form, `${name}_saved`);
+  const next = moment(form, name);
+  if (saved && next && Math.floor(Date.parse(saved) / 60_000) === Math.floor(Date.parse(next) / 60_000)) return {};
+  return { [name]: next };
+}
+
 function cardBody(form: FormData) {
   return {
     applied_at: text(form, "applied_at") ?? null,
-    interview_at: moment(form, "interview_at"),
-    next_action_at: moment(form, "next_action_at"),
+    ...changedMoment(form, "interview_at"),
+    ...changedMoment(form, "next_action_at"),
     notes: text(form, "notes") ?? null,
     tags: words(form, "tags"),
     contact_name: text(form, "contact_name") ?? null,
@@ -147,11 +156,24 @@ function cardBody(form: FormData) {
 /** "extra.<key>" inputs: the person's own fields. Numbers may be typed with Persian digits. */
 function ownFields(form: FormData) {
   const found: Record<string, string> = {};
+  const invalid: string[] = [];
   for (const name of new Set(form.keys())) {
     const value = /^extra\.[\w-]+$/.test(name) ? text(form, name) : undefined;
-    if (value) found[name.slice(6)] = form.get(`number.${name.slice(6)}`) ? latin(value).replace(/[٬,\s]/g, "") : value;
+    if (!value) continue;
+    const key = name.slice(6);
+    if (!form.get(`number.${key}`)) {
+      found[key] = value;
+      continue;
+    }
+    // The API stores decimals as strings. Check grouping before removing it and never round via Number.
+    const decimal = toLatinDigits(value).replace("٫", ".");
+    if (!/^[+-]?(?:(?:\d+|\d{1,3}([,٬ \u00a0\u202f])\d{3}(?:\1\d{3})*)(?:\.\d*)?|\.\d+)$/u.test(decimal)) {
+      invalid.push(name);
+      continue;
+    }
+    found[key] = latin(decimal);
   }
-  return found;
+  return { found, invalid };
 }
 /** The whole board, as the editor holds it. */
 export async function savePipeline(form: FormData): Promise<ActionResult> {
@@ -187,10 +209,16 @@ export async function createCard(form: FormData): Promise<ActionResult> {
   return result;
 }
 export async function updateCard(form: FormData): Promise<ActionResult> {
+  const { found, invalid } = ownFields(form);
+  if (invalid.length) {
+    const t = await getTranslations("errors");
+    const fields = Object.fromEntries(invalid.map((name) => [name, t("invalidField")]));
+    return { ok: false, error: { status: 422, title: t("invalid"), fields } };
+  }
   return settle(
     await (await api()).PATCH("/v1/me/tracker/{item_id}", {
       params: { path: { item_id: pathId(form, "id") } },
-      body: { ...cardBody(form), extra: ownFields(form), version: int(form, "version"), title: text(form, "title"), company_name: text(form, "company_name") ?? null, lane: text(form, "lane") },
+      body: { ...cardBody(form), extra: found, version: int(form, "version"), title: text(form, "title"), company_name: text(form, "company_name") ?? null, lane: text(form, "lane") },
     }),
   );
 }
