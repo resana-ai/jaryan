@@ -57,9 +57,13 @@ it.each(["fa", "en"])("previews ordered, read-only workflows before opening Core
   };
   checkTitle();
   expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  // The saved-page filter is not passed to Core. The workflow asks for status=all.
+  expect(preview).toHaveTextContent(locale === "fa" ? "۲۰ آگهی ذخیره‌شده، باز و بسته" : "20 saved jobs, open and closed");
+  expect(preview).toHaveTextContent(locale === "fa" ? "بدون یادداشت‌ها و کارت‌های بایگانی‌شده" : "excluding notes and archived cards");
   await user.selectOptions(chooser, "job_search");
   checkTitle();
   expect(read().searchParams.get("playbook")).toBe("job_search");
   expect(screen.getAllByRole("listitem")).toHaveLength(3);
+  expect(preview).not.toHaveTextContent(locale === "fa" ? "باز و بسته" : "open and closed");
   expect(screen.queryByRole("button")).toBeNull();
 });

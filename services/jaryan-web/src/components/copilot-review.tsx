@@ -13,8 +13,8 @@ export const playbooks = [
     en: "Review my saved jobs",
     fa: "مرور آگهی‌های ذخیره‌شده",
     steps: [
-      { en: "Jaryan · My saved jobs", fa: "جریان · آگهی‌های ذخیره‌شدهٔ من" },
-      { en: "Jaryan · Applications I follow", fa: "جریان · درخواست‌هایی که پیگیری می‌کنم" },
+      { en: "Jaryan · Up to 20 saved jobs, open and closed", fa: "جریان · حداکثر ۲۰ آگهی ذخیره‌شده، باز و بسته" },
+      { en: "Jaryan · Up to 20 tracker cards, excluding notes and archived cards", fa: "جریان · حداکثر ۲۰ کارت پیگیری، بدون یادداشت‌ها و کارت‌های بایگانی‌شده" },
     ],
   },
   {
