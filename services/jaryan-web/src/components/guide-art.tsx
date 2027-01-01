@@ -7,8 +7,8 @@ import { useState } from "react";
 import styles from "./guide-art.module.css";
 
 const stations = [
-  ["workflows", "AI workflows", "کارهای دستیار"],
   ["handbook", "Feature guides", "راهنمای امکانات"],
+  ["workflows", "AI workflows", "کارهای دستیار"],
   ["api", "API reference", "مستندات API"],
 ] as const;
 const scene = productGuide("jaryan");

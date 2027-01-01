@@ -87,6 +87,10 @@ it.each(["fa", "en"] as const)("gives every resource pin the same named destinat
   const links = within(screen.getByRole("list")).getAllByRole("link");
   expect(links).toHaveLength(3);
   const map = screen.getByRole("region");
+  // Follow the device scene in the same order as the keyboard and the written list.
+  const sections = ["handbook", "workflows", "api"];
+  expect(links.map((link) => new URL(link.getAttribute("href")!, "https://example.test").searchParams.get("section"))).toEqual(sections);
+  expect([...map.querySelectorAll("a[data-pin]")].map((pin) => pin.getAttribute("data-pin"))).toEqual(sections);
   for (const textLink of links) {
     const number = textLink.querySelector("span")!.textContent;
     const label = textLink.textContent!.slice(number!.length);
