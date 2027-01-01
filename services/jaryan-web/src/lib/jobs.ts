@@ -1,3 +1,4 @@
+import { toLatinDigits } from "@resana/ui/format";
 import type { components } from "./api/schema";
 import { latin } from "./form";
 import type { Search } from "./page"; // a type only: page.ts itself is for the server
@@ -11,18 +12,24 @@ export const SENIORITY = ["intern", "junior", "mid", "senior", "lead"] as const;
 export const WITHIN = ["24h", "3d", "7d", "30d"] as const;
 export const SORTS = ["relevance", "date_desc", "date_asc", "salary_desc", "salary_asc"] as const;
 export const PAGE_SIZE = 20;
+export const QUERY_LIST_LIMIT = 20;
+export const SKILL_LIMIT = 30;
 
 /** Everything that narrows a search, as it stands in the address. */
 export const FILTER_KEYS = ["city", "remote", "type", "level", "skill", "pay", "within", "company"] as const;
 
-const all = (sp: Search, key: string) => [sp[key] ?? []].flat().filter(Boolean).slice(0, 20);
+const all = (sp: Search, key: string) => [sp[key] ?? []].flat().filter(Boolean).slice(0, key === "skill" ? SKILL_LIMIT : QUERY_LIST_LIMIT);
 const known = <T extends string>(values: readonly string[], allowed: readonly T[]) => values.filter((v): v is T => (allowed as readonly string[]).includes(v));
 const one = <T extends string>(sp: Search, key: string, allowed: readonly T[]) => known(all(sp, key), allowed)[0];
 
 /** Toman a month, as people type it, to the rials the API stores. */
 export const rials = (toman: string | undefined) => {
-  const digits = latin(toman ?? "");
-  return /^\d{1,12}$/.test(digits) && Number(digits) > 0 ? Number(digits) * 10 : undefined;
+  const value = toLatinDigits(toman?.trim() ?? "");
+  const parts = /^(\d+|\d{1,3}([,٬ \u00a0\u202f])\d{3}(?:\2\d{3})*)(?:[.٫](\d))?$/u.exec(value);
+  if (!parts) return undefined;
+  const whole = latin(parts[1]!);
+  const amount = Number(whole) * 10 + Number(parts[3] ?? 0);
+  return whole.length <= 12 && amount > 0 ? amount : undefined;
 };
 
 /** The filters of an address (`?city=تهران&remote=remote`) as the API knows them; unknown values are dropped. */

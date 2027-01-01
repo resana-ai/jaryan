@@ -6,7 +6,7 @@ import { X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { type KeyboardEvent, type ReactNode, useState } from "react";
 import { formatter } from "@/lib/format";
-import { EMPLOYMENT, REMOTE, SENIORITY, WITHIN } from "@/lib/jobs";
+import { EMPLOYMENT, QUERY_LIST_LIMIT, REMOTE, rials, SENIORITY, SKILL_LIMIT, WITHIN } from "@/lib/jobs";
 
 export interface Suggestion {
   value: string;
@@ -26,13 +26,13 @@ function Group({ legend, children }: { legend: string; children: ReactNode }) {
 }
 
 /** Words typed one at a time: Enter adds one, its button takes it away. */
-function Words({ label, hint, values, options = [], onChange }: { label: string; hint: string; values: string[]; options?: Suggestion[]; onChange: (values: string[]) => void }) {
+function Words({ label, hint, values, options = [], limit, onChange }: { label: string; hint: string; values: string[]; options?: Suggestion[]; limit: number; onChange: (values: string[]) => void }) {
   const t = useTranslations("filters");
   const f = formatter(useLocale());
   const [typed, setTyped] = useState("");
   const add = (raw: string) => {
     const value = raw.trim();
-    if (value && !values.includes(value) && values.length < 20) onChange([...values, value]);
+    if (value && !values.includes(value) && values.length < limit) onChange([...values, value]);
     setTyped("");
   };
   const key = (event: KeyboardEvent) => {
@@ -40,12 +40,12 @@ function Words({ label, hint, values, options = [], onChange }: { label: string;
     event.preventDefault(); // the word, not the form around it
     add(typed);
   };
-  const others = options.filter((option) => !values.includes(option.value)).slice(0, 5);
+  const others = values.length >= limit ? [] : options.filter((option) => !values.includes(option.value)).slice(0, 5);
   return (
     <div className="grid min-w-0 gap-2">
       <label className="grid gap-2 text-sm font-medium">
         {label}
-        <Input value={typed} placeholder={hint} maxLength={60} autoComplete="off" onChange={(event) => setTyped(event.target.value)} onKeyDown={key} onBlur={() => add(typed)} />
+        <Input value={typed} disabled={values.length >= limit} placeholder={hint} maxLength={60} autoComplete="off" onChange={(event) => setTyped(event.target.value)} onKeyDown={key} onBlur={() => add(typed)} />
       </label>
       {values.length || others.length ? (
         <div className="flex flex-wrap gap-2">
@@ -78,12 +78,21 @@ function Words({ label, hint, values, options = [], onChange }: { label: string;
   );
 }
 
+/** Follow a removed filter or a different saved search, keeping edits through unrelated address changes. */
+function useFilterText(source: string) {
+  const [draft, setDraft] = useState({ source, value: source });
+  if (source !== draft.source) setDraft({ source, value: source });
+  return [draft.value, (value: string) => setDraft({ source, value })] as const;
+}
+
 /** What narrows a search, bound to an address: the search page and the alert form use the same fields. */
 export function FilterFields({ address, cities, onChange }: { address: URLSearchParams; cities?: Suggestion[]; onChange: (next: URLSearchParams) => void }) {
   const t = useTranslations("filters");
   const labels = useTranslations("job");
-  const [pay, setPay] = useState(address.get("pay") ?? "");
-  const [company, setCompany] = useState(address.get("company") ?? "");
+  const errors = useTranslations("errors");
+  const [pay, setPay] = useFilterText(address.get("pay") ?? "");
+  const [company, setCompany] = useFilterText(address.get("company") ?? "");
+  const payError = pay.trim() && rials(pay) === undefined ? errors("invalidField") + ". " + t("payHint") : "";
   const change = (name: string, values: string[]) => {
     const next = new URLSearchParams(address);
     next.delete(name);
@@ -122,27 +131,28 @@ export function FilterFields({ address, cities, onChange }: { address: URLSearch
           ))}
         </NativeSelect>
       </label>
-      <Words label={t("city")} hint={t("cityHint")} values={address.getAll("city")} options={cities} onChange={(values) => change("city", values)} />
+      <Words label={t("city")} hint={t("cityHint")} limit={QUERY_LIST_LIMIT} values={address.getAll("city")} options={cities} onChange={(values) => change("city", values)} />
       {choices("remote", t("remote"), REMOTE)}
       {choices("type", t("type"), EMPLOYMENT)}
       {choices("level", t("level"), SENIORITY)}
-      <Words label={t("skill")} hint={t("skillHint")} values={address.getAll("skill")} onChange={(values) => change("skill", values)} />
+      <Words label={t("skill")} hint={t("skillHint")} limit={SKILL_LIMIT} values={address.getAll("skill")} onChange={(values) => change("skill", values)} />
       <label className="grid gap-2 text-sm font-medium">
         {t("pay")}
         <Input
-          inputMode="numeric"
+          inputMode="decimal"
           value={pay}
           placeholder={t("payHint")}
-          maxLength={16}
+          ref={(field) => field?.setCustomValidity(payError)}
+          aria-invalid={Boolean(payError)}
           onChange={(event) => setPay(event.target.value)}
-          onBlur={() => change("pay", [pay.trim()])}
+          onBlur={() => { if (!payError) change("pay", [pay.trim()]); }}
           onKeyDown={(event) => {
-            if (event.key !== "Enter") return;
+            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
             event.preventDefault();
-            change("pay", [pay.trim()]);
+            if (event.currentTarget.reportValidity()) change("pay", [pay.trim()]);
           }}
         />
-        <span className="text-xs font-normal text-muted">{t("payNote")}</span>
+        {payError ? <span role="alert" className="text-xs text-danger">{payError}</span> : <span className="text-xs font-normal text-muted">{t("payNote")}</span>}
       </label>
       <label className="grid gap-2 text-sm font-medium">
         {t("company")}

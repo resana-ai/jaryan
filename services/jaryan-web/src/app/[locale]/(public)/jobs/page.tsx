@@ -12,7 +12,7 @@ import { Pager, param } from "@/components/pager";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/server";
 import { BRAND_ID } from "@/lib/constants";
-import { addressOf, filtersOf, PAGE_SIZE, pageOf, sortOf } from "@/lib/jobs";
+import { addressOf, filtersOf, PAGE_SIZE, pageOf, QUERY_LIST_LIMIT, sortOf } from "@/lib/jobs";
 import { pageLocale, type PageProps, rightNow, titled } from "@/lib/page";
 import { ViewTabs } from "@/components/view-tabs";
 import { publicDestination } from "@/lib/public-destination";
@@ -28,10 +28,15 @@ export default async function JobsPage({ params, searchParams }: PageProps) {
   const q = param(sp, "q")?.slice(0, 200);
   const page = pageOf(sp);
   const filters = filtersOf(sp);
+  const client = await api();
+  const paging = { page, page_size: PAGE_SIZE, sort: sortOf(sp) };
   const [me, saved, answer] = await Promise.all([
     getMe(),
     savedIds(),
-    (await api()).GET("/v1/jobs", { params: { query: { ...filters, q, sort: sortOf(sp), page, page_size: PAGE_SIZE } } }),
+    // Saved searches can contain thirty skills. The query endpoint accepts twenty.
+    (filters.skills?.length ?? 0) > QUERY_LIST_LIMIT
+      ? client.POST("/v1/jobs/search", { body: { ...paging, query: q, filters } })
+      : client.GET("/v1/jobs", { params: { query: { ...paging, ...filters, q } } }),
   ]);
   const { jobs, total, facets } = unwrap(answer);
   const search = addressOf(q, filters);

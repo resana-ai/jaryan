@@ -39,7 +39,13 @@ export async function initialAlert(sp: Search): Promise<AlertValues> {
   const searches = unwrap(await (await api()).GET("/v1/me/searches"));
   const item = searches.find(({ id }) => id === sp.saved);
   if (!item) notFound();
-  return { ...fresh({}), name: item.name, address: addressOf(item.query, item.filters) };
+  return {
+    ...fresh({}),
+    name: item.name,
+    address: addressOf(item.query, item.filters),
+    negative_titles: words(item.filters.negative_titles),
+    negative_employers: words(item.filters.negative_employers),
+  };
 }
 
 export const valuesOf = (alert: Alert): AlertValues => ({

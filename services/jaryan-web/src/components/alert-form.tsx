@@ -33,6 +33,8 @@ export function AlertForm({ initial, cities }: { initial: AlertValues; cities: S
   const f = formatter(useLocale());
   const [address, setAddress] = useState(initial.address);
   const [frequency, setFrequency] = useState(initial.frequency);
+  const [day, setDay] = useState(initial.weekly_day);
+  const [hour, setHour] = useState(f.digits(initial.daily_hour));
   const [titles, setTitles] = useState(initial.negative_titles);
   const [employers, setEmployers] = useState(initial.negative_employers);
   const [channels, setChannels] = useState(initial.channels);
@@ -93,9 +95,9 @@ export function AlertForm({ initial, cities }: { initial: AlertValues; cities: S
         <TextField name="name" label={t("name")} hint={t("nameHint")} defaultValue={initial.name} maxLength={80} />
         <SelectField name="frequency" label={t("when")} value={frequency} onChange={(event) => setFrequency(event.target.value)} options={FREQUENCIES.map((value) => ({ value, label: t(`frequency.${value}`) }))} />
         {frequency === "weekly" ? (
-          <SelectField name="weekly_day" label={t("day")} defaultValue={initial.weekly_day} options={WEEK.map((value) => ({ value, label: t(`week.${value}`) }))} />
+          <SelectField name="weekly_day" label={t("day")} value={day} onChange={event => setDay(event.target.value)} options={WEEK.map((value) => ({ value, label: t(`week.${value}`) }))} />
         ) : null}
-        {frequency === "instant" ? null : <TextField name="daily_hour" label={t("hour")} hint={t("tehran")} defaultValue={f.digits(initial.daily_hour)} required maxLength={5} inputMode="numeric" />}
+        {frequency === "instant" ? null : <TextField name="daily_hour" label={t("hour")} hint={t("tehran")} value={hour} onChange={event => setHour(event.target.value)} required maxLength={5} inputMode="numeric" />}
         <fieldset className="grid gap-2">
           <legend className="mb-2 text-sm font-medium">{t("where")}</legend>
           {(["in_app", "email"] as const).map((value) => (
