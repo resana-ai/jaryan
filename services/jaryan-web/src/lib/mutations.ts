@@ -40,6 +40,31 @@ function clock(form: FormData, name: string): string | null {
   return /^\d:\d\d$/.test(value) ? `0${value}` : value;
 }
 
+/** A null reminder timestamp is a no-op, but on a tracker card it removes an existing date. */
+async function checkTimes(form: FormData, ...names: ("scheduled_at" | "interview_at" | "next_action_at")[]): Promise<ActionResult | null> {
+  const issues: Record<string, "missingDay" | "invalidTime"> = {};
+  for (const name of names) {
+    const hour = text(form, `${name}_time`);
+    if (hour && !/^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(toLatinDigits(hour))) {
+      issues[`${name}_time`] = "invalidTime";
+    }
+    if (text(form, `${name}_day`)) continue;
+    if (name === "scheduled_at") {
+      issues[name] = "missingDay";
+    } else if (hour) {
+      // Clearing just the date leaves the original hour in its separate input.
+      // A new hour with no day, however, must never silently erase a meeting.
+      const saved = Date.parse(text(form, `${name}_saved`) ?? "");
+      const prior = Number.isFinite(saved) ? new Date(saved + 210 * 60_000).toISOString().slice(11, 16) : null;
+      if (clock(form, `${name}_time`) !== prior) issues[name] = "missingDay";
+    }
+  }
+  if (!Object.keys(issues).length) return null;
+  const t = await getTranslations("errors");
+  const fields = Object.fromEntries(Object.entries(issues).map(([name, key]) => [name, t(key)]));
+  return { ok: false, error: { status: 422, title: t("invalid"), fields } };
+}
+
 // ---- jobs
 
 export async function saveJob(form: FormData): Promise<ActionResult> {
@@ -209,6 +234,8 @@ export async function createCard(form: FormData): Promise<ActionResult> {
   return result;
 }
 export async function updateCard(form: FormData): Promise<ActionResult> {
+  const error = await checkTimes(form, "interview_at", "next_action_at");
+  if (error) return error;
   const { found, invalid } = ownFields(form);
   if (invalid.length) {
     const t = await getTranslations("errors");
@@ -297,6 +324,8 @@ export async function restoreCard(form: FormData): Promise<ActionResult> {
   return settle(await (await api()).POST("/v1/me/tracker/{item_id}/restore", { params: { path: { item_id: pathId(form, "id") } } }));
 }
 export async function createReminder(form: FormData): Promise<ActionResult> {
+  const error = await checkTimes(form, "scheduled_at");
+  if (error) return error;
   return settle(
     await (await api()).POST("/v1/me/reminders", {
       body: {
@@ -310,6 +339,8 @@ export async function createReminder(form: FormData): Promise<ActionResult> {
   );
 }
 export async function moveReminder(form: FormData): Promise<ActionResult> {
+  const error = await checkTimes(form, "scheduled_at");
+  if (error) return error;
   return settle(
     await (await api()).PATCH("/v1/me/reminders/{reminder_id}", {
       params: { path: { reminder_id: pathId(form, "id") } },

@@ -42,6 +42,8 @@
     "home": "Back to the home page",
     "invalid": "Correct the marked fields",
     "invalidField": "This value is not right",
+    "missingDay": "Choose a day for this time.",
+    "invalidTime": "Enter a time from 00:00 to 23:59.",
     "notYourWorkspace": "You do not belong to this workspace",
     "next": {
       "alert-quota-exceeded": "Make a daily or weekly alert, which has no limit, or pause one of your instant alerts.",
