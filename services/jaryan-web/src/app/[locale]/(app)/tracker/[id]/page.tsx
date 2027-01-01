@@ -135,7 +135,7 @@ export default async function CardPage({ params, searchParams }: RecordProps) {
           <CardFiles id={id} locked={locked} />
           {locked ? null : (
             <Disclosure id="follow-up" open={param(await searchParams, "write") === "follow-up"} title={t("followUp")} description={t("followUpBody")}>
-              <FollowUp key={card.version} title={card.title} company={card.company_name} contact={card.contact_name} email={card.contact_email} applied={card.applied_at ? f.date(card.applied_at) : null} />
+              <FollowUp key={id} title={card.title} company={card.company_name} contact={card.contact_name} email={card.contact_email} applied={card.applied_at ? f.date(card.applied_at) : null} />
             </Disclosure>
           )}
         </div>
