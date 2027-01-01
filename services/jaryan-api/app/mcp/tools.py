@@ -354,7 +354,7 @@ def register(server: MCPServer[Any]) -> None:
         ctx: Context,
         item_id: str | None = None,
         job_id: str | None = None,
-        external_url: Annotated[str | None, Field(max_length=1000, pattern=r"^https?://")] = None,
+        external_url: Annotated[str | None, Field(max_length=1000, pattern=r"^https?://[^ \t\r\n]+$")] = None,
         title: Annotated[str | None, Field(max_length=500)] = None,
         company_name: Annotated[str | None, Field(max_length=255)] = None,
         stage: Stage | None = None,
@@ -369,7 +369,7 @@ def register(server: MCPServer[Any]) -> None:
                 "applied_at": applied_at,
                 "next_action_at": to_utc(next_action_at) if next_action_at else None,
             }
-            changes = {k: v for k, v in given.items() if v is not None}
+            changes: dict[str, Any] = {k: v for k, v in given.items() if v is not None}
             item: TrackerItem | None
             job = None
             if item_id:

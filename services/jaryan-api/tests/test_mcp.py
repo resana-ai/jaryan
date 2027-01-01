@@ -203,3 +203,24 @@ async def test_the_server_answers_behind_a_path_prefix(monkeypatch, root, path):
         response = await http.post(path, json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}})
     assert response.status_code == 200, response.text
     assert "search_jobs" in response.text
+
+
+async def test_external_application_schema_accepts_complete_links(mcp):
+    listed = (await mcp.send("tools/list", {}))["result"]["tools"]
+    fields = next(tool for tool in listed if tool["name"] == "track_application")["inputSchema"]["properties"]
+    external = fields["external_url"]
+    options = external.get("anyOf", [external])
+    link = next(option for option in options if option.get("type") == "string")
+    pattern = link["pattern"]
+    assert pattern.startswith("^") and pattern.endswith("$")
+    assert link["maxLength"] == 1000
+    for url in ("https://jobs.example.test/طراح?team=UX#apply", "http://example.test/jobs/2"):
+        failed, item = await mcp("track_application", {"external_url": url, "title": "Designer"})
+        assert not failed and item["item_id"]
+
+
+@pytest.mark.parametrize("url", ["https://", "http:// ", "https://jobs.example.test/role two"])
+async def test_external_application_rejects_incomplete_links(mcp, session, url):
+    failed, _ = await mcp("track_application", {"external_url": url, "title": "Designer"})
+    assert failed
+    assert await session.scalar(select(TrackerItem)) is None
