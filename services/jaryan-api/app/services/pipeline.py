@@ -77,7 +77,7 @@ async def save(
     return board
 
 
-def _value(field: dict[str, Any], raw: str) -> str:
+def _value(field: dict[str, Any], raw: str, previous: str | None = None) -> str:
     raw, kind = raw.strip(), field["kind"]
     try:
         if kind == "number":
@@ -93,16 +93,20 @@ def _value(field: dict[str, Any], raw: str) -> str:
         parts = urlsplit(raw)
         if parts.scheme not in ("http", "https") or not parts.hostname:
             raise Problem(422, "invalid-field", f"{field['name']}: not a link")
-    if kind == "choice" and raw not in field["options"]:
+    # Removing an option affects new selections. A card can still retain its own saved choice.
+    if kind == "choice" and raw != previous and raw not in field["options"]:
         raise Problem(422, "invalid-field", f"{field['name']}: not one of the choices")
     return raw
 
 
-async def settle(db: AsyncSession, user_id: uuid.UUID, changes: dict[str, Any], *, was: str | None = None) -> None:
+async def settle(
+    db: AsyncSession, user_id: uuid.UUID, changes: dict[str, Any], *, current: TrackerItem | None = None
+) -> None:
     """Make ``lane``, ``stage`` and ``extra`` of a change agree with the person's board."""
     if not {"lane", "stage", "extra"} & set(changes):
         return
     board = await of(db, user_id)
+    was = current.stage if current is not None else None
     if changes.get("lane"):
         lane = next((lane for lane in board.lanes if lane["key"] == changes["lane"]), None)
         if lane is None:
@@ -110,6 +114,12 @@ async def settle(db: AsyncSession, user_id: uuid.UUID, changes: dict[str, Any], 
         if changes.get("stage") not in (None, lane["stage"]):
             raise Problem(422, "invalid-field", "the lane belongs to another stage")
         changes["stage"] = lane["stage"]
+        if current is not None and current.lane is None and was == lane["stage"]:
+            # A card from an event is shown in the first lane. Resubmitting that default
+            # is not a manual move and must not stop subsequent application updates.
+            first = next(item for item in board.lanes if item["stage"] == was)
+            if lane["key"] == first["key"]:
+                changes["lane"] = None
     elif changes.get("stage") not in (None, was):
         changes["lane"] = None  # the first lane of the new stage
     if "extra" in changes:
@@ -117,7 +127,8 @@ async def settle(db: AsyncSession, user_id: uuid.UUID, changes: dict[str, Any], 
         given = {k: v for k, v in (changes["extra"] or {}).items() if v.strip()}
         if not set(given) <= set(fields):
             raise Problem(422, "invalid-field", "unknown field")
-        changes["extra"] = {key: _value(fields[key], value) for key, value in given.items()} or None
+        saved = current.extra if current is not None and current.extra else {}
+        changes["extra"] = {key: _value(fields[key], value, saved.get(key)) for key, value in given.items()} or None
 
 
 def lane_name(board: Pipeline, item: TrackerItem) -> str | None:

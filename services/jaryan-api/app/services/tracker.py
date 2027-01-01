@@ -1,11 +1,13 @@
 """Application cards of one person. Stages are their private notes: nothing here acts outside Jaryan."""
 
 import uuid
+from datetime import UTC, date
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from jaryan_common.clock import utcnow
 from jaryan_common.errors import Problem
-from jaryan_common.models import CanonicalJob, TrackerActivity, TrackerItem, User
+from jaryan_common.models import CanonicalJob, TrackerActivity, TrackerItem, User, UserSettings
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -23,6 +25,12 @@ CORE_STAGE = {
     "rejected": "rejected",
     "withdrawn": "withdrawn",
 }
+
+
+async def _application_day(db: AsyncSession, user_id: uuid.UUID) -> date:
+    """Only the date is stored, so use the person's calendar before discarding the time."""
+    zone = await db.scalar(select(UserSettings.timezone).where(UserSettings.user_id == user_id))
+    return utcnow().replace(tzinfo=UTC).astimezone(ZoneInfo(zone or "Asia/Tehran")).date()
 
 
 async def active_count(db: AsyncSession, user_id: uuid.UUID) -> int:
@@ -85,7 +93,7 @@ async def create(
         raise Problem(422, "invalid-request", "title is needed for an opening that is not in Jaryan")
     await pipeline.settle(db, user.id, values)
     if values.get("stage") == "applied" and not values.get("applied_at"):
-        values["applied_at"] = utcnow().date()
+        values["applied_at"] = await _application_day(db, user.id)
     item = TrackerItem(
         user_id=user.id,
         job_id=job.id if job else None,
@@ -134,7 +142,7 @@ async def change(
     if item.id in await read_only_ids(db, user):
         raise Problem(403, "tracker-limit-reached", "This card is read-only on the current plan")
     was, was_lane, interview = item.stage, item.lane, item.interview_at
-    await pipeline.settle(db, user.id, changes, was=was)
+    await pipeline.settle(db, user.id, changes, current=item)
     for field, value in changes.items():
         setattr(item, field, value)
     if (item.stage, item.lane) != (was, was_lane):
@@ -142,7 +150,7 @@ async def change(
         lane = pipeline.lane_name(await pipeline.of(db, user.id), item)
         log(db, item, "stage_change", was=was, to=item.stage, actor=actor, lane=lane)
         if item.stage == "applied" and item.applied_at is None:
-            item.applied_at = utcnow().date()
+            item.applied_at = await _application_day(db, item.user_id)
     item.version += 1
     await db.flush()
     if item.interview_at != interview:
@@ -155,7 +163,7 @@ async def advance(db: AsyncSession, item: TrackerItem, stage: str, *, actor: str
         return False
     was, item.stage, item.lane = item.stage, stage, None
     if item.applied_at is None:
-        item.applied_at = utcnow().date()
+        item.applied_at = await _application_day(db, item.user_id)
     item.version += 1
     log(db, item, "stage_change", was=was, to=stage, actor=actor)
     await db.flush()

@@ -65,6 +65,43 @@ async def test_an_event_finds_a_lane_whatever_they_are_called(api, session):
     assert (now["stage"], now["lane"]) == ("interview", None)
 
 
+async def test_resaving_the_displayed_lane_does_not_block_the_next_application_update(api, session):
+    made = await card(api)
+    path = f"{CARDS}/{made['id']}"
+    row = (await session.execute(select(TrackerItem).with_for_update())).scalar_one()
+    assert await tracker.advance(session, row, "applied", actor="core_application")
+    await session.commit()
+    current = (await api.get(path, headers=ME)).json()
+    assert current["lane"] is None
+    board = (await api.get(BOARD, headers=ME)).json()
+    shown = next(lane["key"] for lane in board["lanes"] if lane["stage"] == current["stage"])
+    # A browser submits the displayed lane even when only the notes changed.
+    body = {"lane": shown, "notes": "Bring portfolio", "version": current["version"]}
+    edited = await api.patch(path, json=body, headers=ME)
+    assert edited.status_code == 200
+    await session.refresh(row, with_for_update=True)
+    assert await tracker.advance(session, row, "interview", actor="core_application")
+    await session.commit()
+    reopened = (await api.get(path, headers=ME)).json()
+    assert (reopened["stage"], reopened["notes"]) == ("interview", "Bring portfolio")
+    history = (await api.get(f"{path}/history", headers=ME)).json()
+    assert sorted(step["to_stage"] for step in history if step["kind"] == "stage_change") == ["applied", "interview"]
+
+
+async def test_an_explicit_move_within_a_stage_remains_the_persons_decision(api, session):
+    board = (await arrange(api, extra_lanes=[{"name": "Shortlist", "stage": "saved"}])).json()
+    destination = key_of(board, "Shortlist")
+    made = await card(api)
+    path = f"{CARDS}/{made['id']}"
+    first = next(lane["key"] for lane in board["lanes"] if lane["stage"] == "saved")
+    for lane in (destination, first):
+        moved = await api.patch(path, headers=ME, json={"lane": lane})
+        assert moved.status_code == 200
+        assert moved.json()["lane"] == lane
+    row = (await session.execute(select(TrackerItem).with_for_update())).scalar_one()
+    assert not await tracker.advance(session, row, "applied", actor="core_application")
+
+
 async def test_a_removed_lane_leaves_its_cards_in_their_stage(api):
     board = (await arrange(api, extra_lanes=[{"name": "آزمون فنی", "stage": "interview"}])).json()
     test = key_of(board, "آزمون فنی")
@@ -130,3 +167,49 @@ async def test_the_board_is_in_the_export_and_can_go_back_to_the_usual_one(api):
     assert (await api.delete(BOARD, headers=ME)).status_code == 204
     assert (await api.get(BOARD, headers=ME)).json()["version"] == 0
     assert (await api.get(f"{CARDS}/{made['id']}", headers=ME)).json()["extra"] == {}
+
+
+async def test_retired_choice_survives_resave_only_on_its_own_card_and_field(api):
+    options = ["بالا", "میانه", "پایین"]
+    fields = [
+        {"name": "اولویت", "kind": "choice", "options": options},
+        {"name": "علاقه", "kind": "choice", "options": options},
+    ]
+    original = (await arrange(api, fields=fields)).json()
+    priority, interest = [field["key"] for field in original["fields"]]
+    saved = await card(api, extra={priority: "میانه", interest: "بالا"})
+    other = await card(api)
+    path = f"{CARDS}/{saved['id']}"
+    reduced = [{**field, "options": ["بالا", "پایین"]} for field in original["fields"]]
+    assert (await arrange(api, fields=reduced)).status_code == 200
+    changed = {priority: "میانه", interest: "پایین"}
+    patch = {"notes": "Call on Monday", "extra": changed, "version": saved["version"]}
+    resaved = await api.patch(path, json=patch, headers=ME)
+    assert resaved.status_code == 200
+    reopened = (await api.get(path, headers=ME)).json()
+    assert reopened["notes"] == patch["notes"]
+    assert reopened["extra"] == changed
+
+    # The old value cannot migrate to a different field, a different card or a new card.
+    rejected = await api.patch(path, json={"extra": {interest: "میانه"}}, headers=ME)
+    assert rejected.status_code == 422
+    assert (await api.patch(f"{CARDS}/{other['id']}", json={"extra": changed}, headers=ME)).status_code == 422
+    assert (await api.post(CARDS, json={"title": "Writer", "extra": changed}, headers=ME)).status_code == 422
+    assert (await api.get(path, headers=ME)).json()["extra"] == changed
+
+    replaced = await api.patch(path, json={"extra": {priority: "بالا", interest: "پایین"}}, headers=ME)
+    assert replaced.status_code == 200
+    assert (await api.patch(path, json={"extra": changed}, headers=ME)).status_code == 422
+    assert (await api.get(path, headers=ME)).json()["extra"][priority] == "بالا"
+
+
+async def test_card_can_explicitly_clear_a_retired_choice(api):
+    board = (await arrange(api, fields=[{"name": "Route", "kind": "choice", "options": ["A", "B"]}])).json()
+    field = board["fields"][0]
+    saved = await card(api, extra={field["key"]: "B"})
+    path = f"{CARDS}/{saved['id']}"
+    assert (await arrange(api, fields=[{**field, "options": ["A"]}])).status_code == 200
+    assert (await api.get(path, headers=ME)).json()["extra"] == {field["key"]: "B"}
+    assert (await api.patch(path, json={"extra": {}}, headers=ME)).status_code == 200
+    assert (await api.get(path, headers=ME)).json()["extra"] == {}
+    assert (await api.patch(path, json={"extra": {field["key"]: "B"}}, headers=ME)).status_code == 422
