@@ -2,12 +2,13 @@ import { Search } from "lucide-react";
 import { Button } from "@resana/ui/button";
 import { EmptyState } from "@resana/ui/empty-state";
 import { Badge } from "@resana/ui/badge";
+import { toLatinDigits } from "@resana/ui/format";
 import { getTranslations } from "next-intl/server";
 import { AppLink } from "@/components/app-link";
 import { CopilotReview } from "@/components/copilot-review";
 import { Intro } from "@/components/intro";
 import { JobRow, SaveButton } from "@/components/job-card";
-import { param } from "@/components/pager";
+import { Pager, param } from "@/components/pager";
 import { ViewTabs } from "@/components/view-tabs";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/server";
@@ -19,14 +20,27 @@ import { getMe } from "@/lib/session";
 
 export const generateMetadata = titled("saved");
 const VIEWS = ["open", "closed", "all"] as const;
+const LIMIT = 200;
 
 export default async function SavedPage({ params, searchParams }: PageProps) {
   const f = formatter(await pageLocale(params));
   const t = await getTranslations("saved");
-  const asked = param(await searchParams, "status");
+  const query = await searchParams;
+  const asked = param(query, "status");
   const view = VIEWS.find((value) => value === asked) ?? "open";
-  const [me, answer] = await Promise.all([getMe(), (await api()).GET("/v1/me/saved", { params: { query: { status: view } } })]);
-  const { items } = unwrap(answer);
+  const requested = Number(toLatinDigits(param(query, "page") ?? ""));
+  let page = Number.isSafeInteger(requested) && requested > 0 && Number.isSafeInteger(requested * LIMIT) ? requested : 1;
+  const client = await api();
+  const load = async (number: number) => unwrap(await client.GET("/v1/me/saved", {
+    params: { query: { status: view, offset: (number - 1) * LIMIT, limit: LIMIT } },
+  }));
+  const [me, answer] = await Promise.all([getMe(), load(page)]);
+  let { items, total } = answer;
+  // Removing the last item on a later page should reveal the remaining saves.
+  if (total > 0 && page > Math.ceil(total / LIMIT)) {
+    page = Math.ceil(total / LIMIT);
+    ({ items, total } = await load(page));
+  }
   const now = rightNow();
   return (
     <>
@@ -62,6 +76,7 @@ export default async function SavedPage({ params, searchParams }: PageProps) {
           }
         />
       )}
+      <Pager path="/saved" params={view === "open" ? {} : { status: view }} page={page} pages={Math.ceil(total / LIMIT)} />
       <CopilotReview locale={f.locale} context={copilotContext(me?.org_id, me?.orgs)} />
     </>
   );
