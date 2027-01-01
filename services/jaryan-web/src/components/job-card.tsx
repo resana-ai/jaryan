@@ -72,8 +72,8 @@ export function JobRow({ job, now, action, note }: { job: Job; now: number; acti
   ].filter(Boolean);
   const names = f.list(job.sources.map((source) => source.source_name));
   return (
-    <li className="grid gap-3 rounded-card border border-line bg-surface p-5 transition-colors hover:border-line-strong">
-      <div className="flex items-start gap-3">
+    <li className="grid min-w-0 grid-cols-1 gap-3 rounded-card border border-line bg-surface p-4 wrap-anywhere transition-colors hover:border-line-strong sm:p-5">
+      <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
         <OriginIcon from={job.sources.flatMap((source) => [source.source_slug, source.source_url])} icon={<BriefcaseBusiness aria-hidden />} />
         <div className="min-w-0 flex-1">
           <h2 className="text-lg font-semibold leading-relaxed">
@@ -82,23 +82,23 @@ export function JobRow({ job, now, action, note }: { job: Job; now: number; acti
             </AppLink>
           </h2>
           <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex min-w-0 max-w-full items-center gap-1.5">
               <Building2 aria-hidden className="size-4 shrink-0" />
               <bdi>{job.company ?? t("noCompany")}</bdi>
             </span>
             {job.location_city ? (
-              <span className="inline-flex items-center gap-1.5">
+              <span className="inline-flex min-w-0 max-w-full items-center gap-1.5">
                 <MapPin aria-hidden className="size-4 shrink-0" />
                 <bdi>{job.location_city}</bdi>
               </span>
             ) : null}
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex min-w-0 max-w-full items-center gap-1.5">
               <Banknote aria-hidden className="size-4 shrink-0" />
               {pay ?? t("noPay")}
             </span>
           </p>
         </div>
-        {action}
+        {action ? <div className="col-start-2 min-w-0 justify-self-start sm:col-start-3">{action}</div> : null}
       </div>
       {job.flags.includes("needs-care") ? (
         <p className="flex items-start gap-2 rounded-control bg-warning-soft px-3 py-2 text-sm text-warning-fg">
@@ -109,14 +109,14 @@ export function JobRow({ job, now, action, note }: { job: Job; now: number; acti
       {terms.length || job.skills.length ? (
         <ul className="flex flex-wrap gap-1.5">
           {terms.map((term) => (
-            <li key={term}>
-              <Badge tone="outline">{term}</Badge>
+            <li key={term} className="min-w-0 max-w-full">
+              <Badge tone="outline" className="h-auto min-h-[1.375rem] max-w-full whitespace-normal">{term}</Badge>
             </li>
           ))}
           {job.skills.slice(0, 6).map((skill) => (
-            <li key={skill}>
-              <Badge>
-                <bdi>{skill}</bdi>
+            <li key={skill} className="min-w-0 max-w-full">
+              <Badge className="h-auto min-h-[1.375rem] max-w-full whitespace-normal">
+                <bdi className="min-w-0">{skill}</bdi>
               </Badge>
             </li>
           ))}
