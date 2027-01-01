@@ -22,7 +22,7 @@ Jaryan keeps your job search connected to the original listing. Check the source
 </p>
 
 <p align="center">
-<a href="docs/guide/en/index.md">Start here</a> · <a href="docs/guide/en/features.md">Features</a> · <a href="docs/guide/en/agents.md">AI agents</a> · <a href="docs/guide/en/deployment.md#deploy-kubernetes">Kubernetes</a> · <a href="docs/guide/en/deployment.md#deploy-infrastructure">OpenTofu &amp; Terraform</a> · <a href="docs/guide/en/interfaces.md">API and MCP</a> · <a href="docs/explore.html">Interactive manual</a>
+<a href="docs/guide/en/index.md">Start here</a> · <a href="docs/guide/en/features.md">Features</a> · <a href="docs/guide/en/agents.md">AI agents</a> · <a href="docs/guide/en/deployment.md#deploy-kubernetes">Kubernetes</a> · <a href="docs/guide/en/deployment.md#deploy-infrastructure">OpenTofu &amp; Terraform</a> · <a href="docs/guide/en/interfaces.md">API and MCP</a> · <a href="docs/explore.html">Interactive manual (open from checkout)</a>
 </p>
 
 <p align="center">
@@ -48,7 +48,9 @@ Turn an open tab into a job you can follow up on. Search openings from many sour
 
 Search for remote support roles. Compare the posting date, employer and original source before saving one opening. Set a reminder and check its position on the board when the employer replies.
 
-![Jaryan workspace in English](docs/images/workspace.png)
+**[See which roles are still saved and which have reached the interview stage.](docs/guide/en/features.md#topic-track-applications)**
+
+![See which roles are still saved and which have reached the interview stage.](docs/images/workspace.png)
 
 ### Follow the workflow
 
@@ -60,22 +62,22 @@ Search for remote support roles. Compare the posting date, employer and original
 | 2 | [Check a posting before you apply](docs/guide/en/features.md#topic-check-posting) | Follow the source link. Report a mismatch without including personal details. |
 | 3 | [Save postings for later](docs/guide/en/features.md#topic-save-jobs) | Reopen Saved jobs. The entry stays there even if the original posting closes. |
 
-**[Review eight applications by stage and pick a follow-up.](docs/guide/en/features.md)**
+**[Review eight tracker cards, including three saved roles and five applications.](docs/guide/en/features.md#topic-track-applications)**
 
-![Review eight applications by stage and pick a follow-up.](docs/images/workflow.png)
+![Review eight tracker cards, including three saved roles and five applications.](docs/images/workflow.png)
 
 > [!TIP]
 > **The saved job belongs to the signed-in account.** Follow the original posting before applying. Check the date, location and employer. If two listings describe one vacancy, keep the current source and review the saved record before preparing a new application.
 
-**[See how five applications led to two interviews and one offer in this example.](docs/guide/en/features.md)**
+**[Check the report for five applications, two interviews and one offer.](docs/guide/en/features.md#topic-track-applications)**
 
-![See how five applications led to two interviews and one offer in this example.](docs/images/detail.png)
+![Check the report for five applications, two interviews and one offer.](docs/images/detail.png)
 
 ### Give every application a next step
 
-Arrange the columns in the order you actually use, from saved roles to signed offers. Open a card after an interview, record the contact and add a follow-up date. You can return to the original posting without searching your inbox.
+Arrange the columns in the order you use, from saved roles to offers. After an interview, open the card, record the contact and add a follow-up date. If the card links to a posting, reopen it to check whether the role is still open.
 
-**[Name and reorder the stages of your job search.](docs/guide/en/features.md)**
+**[Name and reorder the stages of your job search.](docs/guide/en/features.md#topic-track-applications)**
 
 ![Name and reorder the stages of your job search.](docs/images/page.png)
 
@@ -91,7 +93,7 @@ Open Copilot in the relevant account. Try this request against a record you can 
 <p align="center"><img src="docs/guide/figures/ai.svg" alt="Request, assistant and review in Jaryan" width="624"></p>
 
 > [!NOTE]
-> Check my saved jobs in Jaryan. Which postings have a deadline in the next seven days? Separate unknown deadlines and keep all cards unchanged.
+> List my open saved jobs in Jaryan by title and employer. For each matching tracker card, show the next action date if one is set. Leave all cards unchanged.
 
 Choose **Review my saved jobs** in the workflow guide. The registered agent is `resana.talent_copilot`. This sequence uses registered tools. Reopen the source before applying. A saved card can outlive a posting. If a source needs a separate account, check its connection and search the other authorized sources in the meantime.
 
@@ -122,9 +124,9 @@ sequenceDiagram
 > [!CAUTION]
 > A saved posting can outlive the opening. Reopen the original listing and check who receives the application before sending any documents.
 
-**[Keep the employer, résumé, interview and next steps on one application card.](docs/guide/en/features.md)**
+**[Set a follow-up reminder on the Service designer card.](docs/guide/en/features.md#topic-set-reminder)**
 
-![Keep the employer, résumé, interview and next steps on one application card.](docs/images/context.png)
+![Set a follow-up reminder on the Service designer card.](docs/images/context.png)
 
 ## System design
 

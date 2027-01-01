@@ -8,7 +8,7 @@ Search for remote support roles. Compare the posting date, employer and original
 
 ## Try this request
 
-> Check my saved jobs in Jaryan. Which postings have a deadline in the next seven days? Separate unknown deadlines and keep all cards unchanged.
+> List my open saved jobs in Jaryan by title and employer. For each matching tracker card, show the next action date if one is set. Leave all cards unchanged.
 
 Open Copilot and check the active account, product and workspace. Choose a record you can inspect yourself. If several records match, identify the intended one before continuing.
 
